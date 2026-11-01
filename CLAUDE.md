@@ -112,8 +112,9 @@ Ne rien proposer de cette liste :
     Si aucune tâche n'est ratée, la phrase « tâche la plus ratée » disparaît.
 
 ### Technique
-20. Connexion par e-mail et mot de passe. Inscriptions fermées après la création
-    du compte. Le nom affiché est choisi à la création du compte.
+20. Connexion par e-mail et mot de passe. Inscriptions fermées dès le début : le
+    compte se crée dans l'interface Supabase. Le nom affiché est demandé à la
+    première connexion.
 21. Le navigateur ne peut pas écrire les points ni les bilans.
 22. Deux projets Supabase : un pour la production, un pour le développement,
     créés avec le même fichier SQL. La date simulée ne touche que le second.

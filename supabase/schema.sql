@@ -1,0 +1,169 @@
+-- Miratia : schéma de la base de données.
+-- À exécuter une seule fois, dans le SQL Editor de chaque projet Supabase
+-- (miratia-dev et miratia-prod), avant de créer le compte.
+
+-- ---------------------------------------------------------------------------
+-- 1. Les six tables
+-- ---------------------------------------------------------------------------
+
+create table public.profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  -- Vide jusqu'à la première connexion, où l'appli demande le nom.
+  display_name text check (char_length(btrim(display_name)) between 1 and 40),
+  total_points integer not null default 0 check (total_points >= 0),
+  created_at timestamptz not null default now()
+);
+
+create table public.tasks (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  name text not null check (char_length(btrim(name)) between 1 and 60),
+  description text,
+  weight integer not null check (weight >= 1),
+  type text not null check (type in ('daily', 'weekly')),
+  active boolean not null default true,
+  -- Pas de valeur par défaut : l'appli la fournit avec getToday(),
+  -- pour que la date simulée de l'étape 9 s'applique aussi ici.
+  created_at timestamptz not null
+);
+
+create table public.daily_checks (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  task_id uuid not null references public.tasks (id) on delete cascade,
+  date date not null,
+  done boolean not null,
+  weight integer not null check (weight >= 1),
+  unique (task_id, date)
+);
+
+create table public.day_closings (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  date date not null,
+  closed_at timestamptz not null default now(),
+  unique (user_id, date)
+);
+
+create table public.weekly_checks (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  task_id uuid not null references public.tasks (id) on delete cascade,
+  -- Toujours un lundi.
+  week_start date not null check (extract(isodow from week_start) = 1),
+  done boolean not null default false,
+  -- Vide jusqu'à la clôture du dimanche (décision 24).
+  weight integer check (weight >= 1),
+  unique (task_id, week_start)
+);
+
+create table public.weekly_reports (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  -- Toujours un lundi.
+  week_start date not null check (extract(isodow from week_start) = 1),
+  daily_score numeric not null check (daily_score between 0 and 100),
+  weekly_score numeric not null check (weekly_score between 0 and 100),
+  total_score integer not null check (total_score between 0 and 100),
+  details jsonb not null,
+  created_at timestamptz not null default now(),
+  unique (user_id, week_start)
+);
+
+-- ---------------------------------------------------------------------------
+-- 2. RLS : chacun ne voit et ne modifie que ses lignes
+-- ---------------------------------------------------------------------------
+
+alter table public.profiles enable row level security;
+alter table public.tasks enable row level security;
+alter table public.daily_checks enable row level security;
+alter table public.day_closings enable row level security;
+alter table public.weekly_checks enable row level security;
+alter table public.weekly_reports enable row level security;
+
+create policy "profil : lecture" on public.profiles
+  for select to authenticated using ((select auth.uid()) = id);
+create policy "profil : modification" on public.profiles
+  for update to authenticated
+  using ((select auth.uid()) = id) with check ((select auth.uid()) = id);
+
+create policy "tâches : lecture" on public.tasks
+  for select to authenticated using ((select auth.uid()) = user_id);
+create policy "tâches : création" on public.tasks
+  for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "tâches : modification" on public.tasks
+  for update to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+create policy "coches du jour : lecture" on public.daily_checks
+  for select to authenticated using ((select auth.uid()) = user_id);
+create policy "coches du jour : création" on public.daily_checks
+  for insert to authenticated with check ((select auth.uid()) = user_id);
+
+create policy "clôtures : lecture" on public.day_closings
+  for select to authenticated using ((select auth.uid()) = user_id);
+create policy "clôtures : création" on public.day_closings
+  for insert to authenticated with check ((select auth.uid()) = user_id);
+
+create policy "coches hebdo : lecture" on public.weekly_checks
+  for select to authenticated using ((select auth.uid()) = user_id);
+create policy "coches hebdo : création" on public.weekly_checks
+  for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "coches hebdo : modification" on public.weekly_checks
+  for update to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+create policy "bilans : lecture" on public.weekly_reports
+  for select to authenticated using ((select auth.uid()) = user_id);
+
+-- ---------------------------------------------------------------------------
+-- 3. Droits : ce que l'utilisateur connecté peut faire sur chaque table
+-- ---------------------------------------------------------------------------
+-- La RLS dit QUELLES LIGNES sont accessibles. Les droits ci-dessous disent
+-- QUELLES ACTIONS et quelles colonnes le sont. Sans droit, pas d'accès.
+
+revoke all on
+  public.profiles, public.tasks, public.daily_checks,
+  public.day_closings, public.weekly_checks, public.weekly_reports
+from anon, authenticated;
+
+-- Seul display_name est modifiable : total_points ne l'est pas (décision 21).
+grant select on public.profiles to authenticated;
+grant update (display_name) on public.profiles to authenticated;
+
+-- Pas de droit sur type (décision 6). Pas de suppression : on archive.
+grant select, insert on public.tasks to authenticated;
+grant update (name, description, weight, active) on public.tasks to authenticated;
+
+-- Une journée clôturée est figée (décision 3) : ni modification ni suppression.
+grant select, insert on public.daily_checks to authenticated;
+grant select, insert on public.day_closings to authenticated;
+
+grant select, insert on public.weekly_checks to authenticated;
+grant update (done, weight) on public.weekly_checks to authenticated;
+
+-- Les bilans sont écrits uniquement côté serveur (décision 21).
+grant select on public.weekly_reports to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- 4. Création automatique du profil avec le compte
+-- ---------------------------------------------------------------------------
+
+create function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.profiles (id) values (new.id);
+  return new;
+end;
+$$;
+
+-- Cette fonction n'est utilisée que par le déclencheur ci-dessous.
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
