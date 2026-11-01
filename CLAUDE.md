@@ -125,7 +125,7 @@ Ne rien proposer de cette liste :
 ## État d'avancement
 À mettre à jour à la fin de chaque étape.
 - [x] 0. Cadrage
-- [ ] 1. Projet Next.js + Tailwind, GitHub, Vercel (page « Bonjour Miratia »)
+- [x] 1. Projet Next.js + Tailwind, GitHub, Vercel (page « Bonjour Miratia »)
 - [ ] 2. Supabase : six tables, RLS, connexion par e-mail
 - [ ] 3. Gestion des tâches : créer, modifier, archiver
 - [ ] 4. Dashboard : profil, niveau, progression, quêtes
