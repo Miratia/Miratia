@@ -14,6 +14,13 @@ Si une règle manque ou reste ambiguë : poser la question, ne jamais trancher s
 - Git + GitHub : versionnage
 - Vercel : déploiement automatique à chaque push sur main
 
+Points techniques à garder en tête :
+- Next.js 16 : Cache Components est activé, donc tout ce qui lit la session reste
+  derrière <Suspense>. Lire node_modules/next/dist/docs avant d'écrire du code.
+- Vercel : Production utilise miratia-prod, Preview utilise miratia-dev.
+- Tout changement de schéma va dans le dépôt, et s'exécute dans les deux projets
+  Supabase : d'abord miratia-dev, puis miratia-prod.
+
 ## Méthode de travail
 - Une étape du plan à la fois, une branche Git par étape.
 - Pour chaque étape, dans cet ordre :
@@ -127,7 +134,7 @@ Ne rien proposer de cette liste :
 À mettre à jour à la fin de chaque étape.
 - [x] 0. Cadrage
 - [x] 1. Projet Next.js + Tailwind, GitHub, Vercel (page « Bonjour Miratia »)
-- [ ] 2. Supabase : six tables, RLS, connexion par e-mail
+- [x] 2. Supabase : six tables, RLS, connexion par e-mail
 - [ ] 3. Gestion des tâches : créer, modifier, archiver
 - [ ] 4. Dashboard : profil, niveau, progression, quêtes
 - [ ] 5. Clôture du soir
