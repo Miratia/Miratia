@@ -52,6 +52,8 @@ Points techniques à garder en tête :
 ## Dates
 - Fuseau Indian/Mauritius pour toutes les dates. Une journée va de minuit à minuit.
 - Une seule fonction utilitaire donne la date du jour : getToday() dans lib/dates.
+  Elle s'appuie sur getNow() (même fichier), seul point de lecture de l'horloge,
+  utilisé aussi pour les horodatages comme tasks.created_at.
 - Toute date métier en dépend, y compris le début de semaine (lundi).
 - Interdit dans la logique métier : new Date() direct, ou now() en base.
 - Raison : pouvoir simuler une date à l'étape 9, seulement en développement.
@@ -93,6 +95,8 @@ Ne rien proposer de cette liste :
    avant toute modification possible, et non au moment du bilan.
 6. Le type d'une tâche est fixé à la création.
 7. Une tâche archivée ne se restaure pas : on en crée une nouvelle.
+25. La description d'une tâche fait au plus 200 caractères, vérifié dans l'appli
+    et en base.
 
 ### Parcours
 8. On coche uniquement sur l'écran de clôture. Le dashboard ne fait qu'afficher.
