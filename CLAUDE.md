@@ -140,7 +140,7 @@ Ne rien proposer de cette liste :
 - [x] 1. Projet Next.js + Tailwind, GitHub, Vercel (page « Bonjour Miratia »)
 - [x] 2. Supabase : six tables, RLS, connexion par e-mail
 - [x] 3. Gestion des tâches : créer, modifier, archiver
-- [ ] 4. Dashboard : profil, niveau, progression, quêtes
+- [x] 4. Dashboard : profil, niveau, progression, quêtes
 - [ ] 5. Clôture du soir
 - [ ] 6. Rattrapage de la veille
 - [ ] 7. Tâches hebdo
