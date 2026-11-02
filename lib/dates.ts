@@ -21,3 +21,15 @@ export function getToday(): string {
     day: "2-digit",
   }).format(getNow());
 }
+
+// Le lundi de la semaine qui contient `date` (AAAA-MM-JJ), au même format.
+// Par défaut, la semaine en cours. Simple calcul sur le calendrier : on ne lit
+// pas l'horloge ici, donc pas de souci de fuseau.
+export function getWeekStart(date: string = getToday()): string {
+  const [year, month, day] = date.split("-").map(Number);
+  const calendarDay = new Date(Date.UTC(year, month - 1, day));
+  // getUTCDay() : 0 = dimanche, 1 = lundi… On compte les jours depuis lundi.
+  const daysSinceMonday = (calendarDay.getUTCDay() + 6) % 7;
+  calendarDay.setUTCDate(calendarDay.getUTCDate() - daysSinceMonday);
+  return calendarDay.toISOString().slice(0, 10);
+}
