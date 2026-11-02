@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "./actions";
@@ -36,6 +37,9 @@ export default function Home() {
       <Suspense fallback={<p>Chargement…</p>}>
         <Greeting />
       </Suspense>
+      <Link href="/taches" className="underline">
+        Mes tâches
+      </Link>
       <form action={signOut}>
         <button type="submit" className="underline">
           Se déconnecter

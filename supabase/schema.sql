@@ -18,7 +18,8 @@ create table public.tasks (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
   name text not null check (char_length(btrim(name)) between 1 and 60),
-  description text,
+  description text
+    constraint tasks_description_length check (char_length(description) <= 200),
   weight integer not null check (weight >= 1),
   type text not null check (type in ('daily', 'weekly')),
   active boolean not null default true,
