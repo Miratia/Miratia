@@ -142,7 +142,7 @@ Ne rien proposer de cette liste :
 - [x] 3. Gestion des tâches : créer, modifier, archiver
 - [x] 4. Dashboard : profil, niveau, progression, quêtes
 - [x] 5. Clôture du soir
-- [ ] 6. Rattrapage de la veille
+- [x] 6. Rattrapage de la veille
 - [ ] 7. Tâches hebdo
 - [ ] 8. Bilan du dimanche
 - [ ] 9. Test complet d'une semaine avec date simulée
