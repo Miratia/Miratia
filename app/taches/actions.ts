@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getNow } from "@/lib/dates";
+import { redirectIfPending } from "@/lib/pending";
 import {
   DESCRIPTION_MAX,
   NAME_MAX,
@@ -39,13 +40,16 @@ function readFields(formData: FormData): TaskFields | string {
   return { name, description: description || null, weight };
 }
 
-// Vérifie la connexion dans chaque action, en plus de proxy.ts.
+// Vérifie la connexion dans chaque action, en plus de proxy.ts. Puis enregistre
+// les jours manqués et renvoie vers le rattrapage s'il est en attente : aucune
+// modification avant (décisions 4 et 5).
 async function getUserClient() {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/connexion");
+  await redirectIfPending(supabase, user.id);
   return { supabase, user };
 }
 

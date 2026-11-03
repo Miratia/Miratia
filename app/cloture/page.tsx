@@ -3,6 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getToday } from "@/lib/dates";
+import { redirectIfPending } from "@/lib/pending";
+import { closeDay } from "./actions";
 import { ClosingForm, type ClosingTask } from "./closing-form";
 
 // Lit la session : doit rester derrière <Suspense>.
@@ -14,6 +16,9 @@ async function Closing() {
 
   // Seconde vérification, en plus de proxy.ts.
   if (!user) redirect("/connexion");
+
+  // La veille d'abord, si elle est en attente (décision 4).
+  await redirectIfPending(supabase, user.id);
 
   const today = getToday();
 
@@ -33,7 +38,14 @@ async function Closing() {
   // Une clôture est définitive : rien à refaire ici (décision 9).
   if (closingRes.data !== null) redirect("/");
 
-  return <ClosingForm tasks={tasksRes.data as ClosingTask[]} />;
+  return (
+    <ClosingForm
+      title="Quêtes du jour"
+      tasks={tasksRes.data as ClosingTask[]}
+      submitLabel="Clôturer ma journée"
+      closeAction={closeDay}
+    />
+  );
 }
 
 export default function ClosingPage() {

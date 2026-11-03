@@ -175,7 +175,8 @@ create trigger on_auth_user_created
 -- ---------------------------------------------------------------------------
 -- Soit tout est enregistré, soit rien. Les tâches et leurs poids sont lus
 -- dans la base : le navigateur ne peut pas envoyer un faux poids. Toute tâche
--- quotidienne active non cochée reçoit une ligne done = false.
+-- quotidienne active non cochée reçoit une ligne done = false. Seules comptent
+-- les tâches créées le jour clôturé ou avant (jour à Maurice, étape 6).
 -- security invoker : agit avec les droits de l'utilisateur connecté (RLS).
 
 create function public.close_day(
@@ -204,11 +205,49 @@ begin
   from public.tasks t
   where t.user_id = auth.uid()
     and t.type = 'daily'
-    and t.active;
+    and t.active
+    -- Conversion d'un horodatage en jour de Maurice : ne lit pas l'horloge.
+    and (t.created_at at time zone 'Indian/Mauritius')::date <= p_date;
 end;
 $$;
 
 revoke execute on function public.close_day(date, timestamptz, uuid[])
   from public, anon;
 grant execute on function public.close_day(date, timestamptz, uuid[])
+  to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- 6. Clôture d'office des jours manqués, comme ratés (étape 6, décision 5)
+-- ---------------------------------------------------------------------------
+-- L'appli choisit l'intervalle. Chaque jour est une opération à part : un
+-- jour déjà clôturé est simplement sauté.
+
+create function public.close_missed_days(
+  p_from date,
+  p_to date,
+  p_closed_at timestamptz
+)
+returns void
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  d date := p_from;
+begin
+  while d <= p_to loop
+    begin
+      perform public.close_day(d, p_closed_at, '{}');
+    exception when unique_violation then
+      -- Déjà clôturé : rien à faire pour ce jour.
+      null;
+    end;
+    d := d + 1;
+  end loop;
+end;
+$$;
+
+revoke execute on function public.close_missed_days(date, date, timestamptz)
+  from public, anon;
+grant execute on function public.close_missed_days(date, date, timestamptz)
   to authenticated;
