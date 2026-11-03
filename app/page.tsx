@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getToday, getWeekStart } from "@/lib/dates";
+import { redirectIfPending } from "@/lib/pending";
 import { signOut } from "./actions";
 import { NameForm } from "./name-form";
 import { ProfileCard } from "./dashboard/profile-card";
@@ -20,6 +21,9 @@ async function Dashboard() {
 
   // Seconde vérification, en plus de proxy.ts.
   if (!user) redirect("/connexion");
+
+  // Jours manqués, puis rattrapage de la veille, avant tout (décisions 4 et 5).
+  await redirectIfPending(supabase, user.id);
 
   const today = getToday();
   const weekStart = getWeekStart(today);

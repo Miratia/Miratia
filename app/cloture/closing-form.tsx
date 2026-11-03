@@ -1,22 +1,44 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { closeDay } from "./actions";
 import { ErrorMessage, buttonClass } from "@/app/taches/task-form";
+import type { ActionResult } from "@/app/taches/rules";
+import type { CatchUpTask } from "@/lib/pending";
 
-export type ClosingTask = { id: string; name: string; description: string | null };
+export type ClosingTask = CatchUpTask;
 
-export function ClosingForm({ tasks }: { tasks: ClosingTask[] }) {
-  const [error, formAction, pending] = useActionState(closeDay, null);
+type Action = (previous: ActionResult, formData: FormData) => Promise<ActionResult>;
+
+// L'écran de clôture, partagé par le soir (/cloture) et le rattrapage
+// (/rattrapage), qui ajoute le bouton « Passer ».
+export function ClosingForm({
+  title,
+  tasks,
+  submitLabel,
+  closeAction,
+  skipAction,
+}: {
+  title: string;
+  tasks: ClosingTask[];
+  submitLabel: string;
+  closeAction: Action;
+  skipAction?: Action;
+}) {
+  const [closeError, closeFormAction, closePending] = useActionState(closeAction, null);
+  const [skipError, skipFormAction, skipPending] = useActionState(
+    skipAction ?? closeAction,
+    null,
+  );
+  const pending = closePending || skipPending;
   // Premier clic : on demande confirmation. Le second envoie (décision 9).
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState<"close" | "skip" | null>(null);
 
   return (
-    <form action={formAction} className="flex flex-col gap-6">
+    <form action={closeFormAction} className="flex flex-col gap-6">
       <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold">Quêtes du jour</h2>
+        <h2 className="text-xl font-semibold">{title}</h2>
         {tasks.length === 0 ? (
-          <p className="opacity-80">Aucune quête quotidienne aujourd&apos;hui.</p>
+          <p className="opacity-80">Aucune quête quotidienne.</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {tasks.map((task) => (
@@ -43,22 +65,29 @@ export function ClosingForm({ tasks }: { tasks: ClosingTask[] }) {
         )}
       </section>
 
-      <ErrorMessage error={error} />
+      <ErrorMessage error={closeError ?? skipError} />
 
       {confirming ? (
         <div className="flex flex-col gap-3 rounded border border-zinc-400 p-3">
           <p>
-            Cette clôture est définitive : les quêtes non cochées compteront
-            comme ratées. Continuer ?
+            {confirming === "close"
+              ? "Cette clôture est définitive : les quêtes non cochées compteront comme ratées. Continuer ?"
+              : "Passer ce rappel clôture la journée avec toutes ses quêtes ratées. C'est définitif. Continuer ?"}
           </p>
           <div className="flex gap-3">
-            <button type="submit" disabled={pending} className={buttonClass}>
+            <button
+              type="submit"
+              // Pour « Passer », le bouton envoie à l'autre action.
+              formAction={confirming === "skip" ? skipFormAction : undefined}
+              disabled={pending}
+              className={buttonClass}
+            >
               {pending ? "Clôture…" : "Confirmer"}
             </button>
             <button
               type="button"
               disabled={pending}
-              onClick={() => setConfirming(false)}
+              onClick={() => setConfirming(null)}
               className="underline"
             >
               Annuler
@@ -66,13 +95,24 @@ export function ClosingForm({ tasks }: { tasks: ClosingTask[] }) {
           </div>
         </div>
       ) : (
-        <button
-          type="button"
-          onClick={() => setConfirming(true)}
-          className={buttonClass}
-        >
-          Clôturer ma journée
-        </button>
+        <div className="flex flex-col gap-3">
+          <button
+            type="button"
+            onClick={() => setConfirming("close")}
+            className={buttonClass}
+          >
+            {submitLabel}
+          </button>
+          {skipAction && (
+            <button
+              type="button"
+              onClick={() => setConfirming("skip")}
+              className="underline"
+            >
+              Passer
+            </button>
+          )}
+        </div>
       )}
     </form>
   );

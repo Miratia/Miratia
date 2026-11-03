@@ -11,25 +11,53 @@ export function getNow(): Date {
   return new Date();
 }
 
-// La date du jour à Maurice, au format AAAA-MM-JJ (ex. "2026-11-02").
-export function getToday(): string {
+// Le jour à Maurice d'un instant donné, au format AAAA-MM-JJ.
+// Ex. un horodatage tasks.created_at. Ne lit pas l'horloge.
+export function toLocalDate(instant: Date | string): string {
   // Le format canadien ("en-CA") écrit justement les dates en AAAA-MM-JJ.
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: TIME_ZONE,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).format(getNow());
+  }).format(new Date(instant));
+}
+
+// La date du jour à Maurice, au format AAAA-MM-JJ (ex. "2026-11-02").
+export function getToday(): string {
+  return toLocalDate(getNow());
+}
+
+// Une date AAAA-MM-JJ, transformée en jour du calendrier (à minuit UTC),
+// pour faire des calculs sans souci de fuseau. Usage interne.
+function toCalendarDay(date: string): Date {
+  const [year, month, day] = date.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day));
+}
+
+// `date` (AAAA-MM-JJ) décalée de `days` jours : -1 donne la veille.
+// Simple calcul sur le calendrier : ne lit pas l'horloge.
+export function addDays(date: string, days: number): string {
+  const calendarDay = toCalendarDay(date);
+  calendarDay.setUTCDate(calendarDay.getUTCDate() + days);
+  return calendarDay.toISOString().slice(0, 10);
 }
 
 // Le lundi de la semaine qui contient `date` (AAAA-MM-JJ), au même format.
 // Par défaut, la semaine en cours. Simple calcul sur le calendrier : on ne lit
 // pas l'horloge ici, donc pas de souci de fuseau.
 export function getWeekStart(date: string = getToday()): string {
-  const [year, month, day] = date.split("-").map(Number);
-  const calendarDay = new Date(Date.UTC(year, month - 1, day));
   // getUTCDay() : 0 = dimanche, 1 = lundi… On compte les jours depuis lundi.
-  const daysSinceMonday = (calendarDay.getUTCDay() + 6) % 7;
-  calendarDay.setUTCDate(calendarDay.getUTCDate() - daysSinceMonday);
-  return calendarDay.toISOString().slice(0, 10);
+  const daysSinceMonday = (toCalendarDay(date).getUTCDay() + 6) % 7;
+  return addDays(date, -daysSinceMonday);
+}
+
+// Une date AAAA-MM-JJ écrite en français, ex. « lundi 2 novembre ».
+export function formatDay(date: string): string {
+  return new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "UTC",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(toCalendarDay(date));
 }

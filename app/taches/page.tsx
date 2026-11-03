@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { redirectIfPending } from "@/lib/pending";
 import { TaskForm } from "./task-form";
 import { TaskItem } from "./task-item";
 import type { Task } from "./rules";
@@ -32,6 +33,9 @@ async function Tasks() {
 
   // Seconde vérification, en plus de proxy.ts.
   if (!user) redirect("/connexion");
+
+  // La veille d'abord, si elle est en attente (décision 4).
+  await redirectIfPending(supabase, user.id);
 
   // Seules les tâches actives s'affichent ; les archivées restent en base.
   const { data, error } = await supabase

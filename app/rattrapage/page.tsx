@@ -1,0 +1,52 @@
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { formatDay } from "@/lib/dates";
+import { resolvePending } from "@/lib/pending";
+import { ClosingForm } from "@/app/cloture/closing-form";
+import { closeYesterday, skipYesterday } from "./actions";
+
+// Lit la session : doit rester derrière <Suspense>.
+async function CatchUp() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  // Seconde vérification, en plus de proxy.ts.
+  if (!user) redirect("/connexion");
+
+  const pending = await resolvePending(supabase, user.id);
+  // Rien à rattraper : direction le dashboard.
+  if (!pending) redirect("/");
+
+  return (
+    <>
+      <p>
+        Tu n&apos;as pas clôturé hier ({formatDay(pending.date)}). Coche ce que
+        tu as accompli, ou passe ce rappel : les quêtes d&apos;hier compteront
+        alors comme ratées.
+      </p>
+      <ClosingForm
+        title="Quêtes d'hier"
+        tasks={pending.tasks}
+        submitLabel="Clôturer hier"
+        closeAction={closeYesterday}
+        skipAction={skipYesterday}
+      />
+    </>
+  );
+}
+
+// Pas de lien vers l'accueil : il faut d'abord rattraper ou passer
+// (décision 4).
+export default function CatchUpPage() {
+  return (
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-4 py-8">
+      <h1 className="text-3xl font-semibold">Rattrapage</h1>
+      <Suspense fallback={<p>Chargement…</p>}>
+        <CatchUp />
+      </Suspense>
+    </main>
+  );
+}
