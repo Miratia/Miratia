@@ -42,7 +42,8 @@ create table public.day_closings (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
   date date not null,
-  closed_at timestamptz not null default now(),
+  -- Pas de valeur par défaut : l'appli la fournit avec getNow().
+  closed_at timestamptz not null,
   unique (user_id, date)
 );
 
@@ -168,3 +169,46 @@ revoke execute on function public.handle_new_user() from public, anon, authentic
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- ---------------------------------------------------------------------------
+-- 5. Clôture d'une journée, en une seule opération (étape 5)
+-- ---------------------------------------------------------------------------
+-- Soit tout est enregistré, soit rien. Les tâches et leurs poids sont lus
+-- dans la base : le navigateur ne peut pas envoyer un faux poids. Toute tâche
+-- quotidienne active non cochée reçoit une ligne done = false.
+-- security invoker : agit avec les droits de l'utilisateur connecté (RLS).
+
+create function public.close_day(
+  p_date date,
+  p_closed_at timestamptz,
+  p_done_task_ids uuid[]
+)
+returns void
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  -- En premier : si la journée est déjà clôturée, la règle d'unicité
+  -- (user_id, date) fait échouer toute l'opération.
+  insert into public.day_closings (user_id, date, closed_at)
+  values (auth.uid(), p_date, p_closed_at);
+
+  insert into public.daily_checks (user_id, task_id, date, done, weight)
+  select
+    t.user_id,
+    t.id,
+    p_date,
+    coalesce(t.id = any (p_done_task_ids), false),
+    t.weight
+  from public.tasks t
+  where t.user_id = auth.uid()
+    and t.type = 'daily'
+    and t.active;
+end;
+$$;
+
+revoke execute on function public.close_day(date, timestamptz, uuid[])
+  from public, anon;
+grant execute on function public.close_day(date, timestamptz, uuid[])
+  to authenticated;
