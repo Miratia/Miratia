@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
+import { SimulatedDateBanner } from "./dev/simulated-date-banner";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -23,7 +25,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="fr"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {/* Date simulée (étape 9) : en développement seulement. */}
+        <Suspense fallback={null}>
+          <SimulatedDateBanner />
+        </Suspense>
+        {children}
+      </body>
     </html>
   );
 }
