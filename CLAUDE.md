@@ -144,5 +144,5 @@ Ne rien proposer de cette liste :
 - [x] 5. Clôture du soir
 - [x] 6. Rattrapage de la veille
 - [x] 7. Tâches hebdo
-- [ ] 8. Bilan du dimanche
+- [x] 8. Bilan du dimanche
 - [ ] 9. Test complet d'une semaine avec date simulée
