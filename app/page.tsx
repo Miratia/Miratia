@@ -102,6 +102,17 @@ async function Dashboard() {
           <QuestList title="Quêtes de la semaine" quests={weeklyQuests} />
         </>
       )}
+      {/* On coche uniquement sur l'écran de clôture (décision 8). */}
+      {dayClosed ? (
+        <p className="text-green-700 dark:text-green-400">Journée clôturée.</p>
+      ) : (
+        <Link
+          href="/cloture"
+          className="rounded bg-foreground px-3 py-2 text-center text-background"
+        >
+          Clôturer ma journée
+        </Link>
+      )}
     </>
   );
 }
