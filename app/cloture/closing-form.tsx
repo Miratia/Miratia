@@ -3,23 +3,56 @@
 import { useActionState, useState } from "react";
 import { ErrorMessage, buttonClass } from "@/app/taches/task-form";
 import type { ActionResult } from "@/app/taches/rules";
-import type { CatchUpTask } from "@/lib/pending";
-
-export type ClosingTask = CatchUpTask;
+import type { ClosingTask, WeeklyTask } from "@/lib/closing";
 
 type Action = (previous: ActionResult, formData: FormData) => Promise<ActionResult>;
+
+function TaskCheckbox({
+  task,
+  name,
+  defaultChecked,
+}: {
+  task: ClosingTask;
+  name: string;
+  defaultChecked?: boolean;
+}) {
+  return (
+    <li>
+      <label className="flex items-start gap-3 rounded border border-zinc-400 p-3">
+        <input
+          type="checkbox"
+          name={name}
+          value={task.id}
+          defaultChecked={defaultChecked}
+          className="mt-1 size-4 shrink-0"
+        />
+        <span className="flex flex-col gap-1">
+          <span className="break-words">{task.name}</span>
+          {task.description && (
+            <span className="text-sm break-words opacity-80">{task.description}</span>
+          )}
+        </span>
+      </label>
+    </li>
+  );
+}
 
 // L'écran de clôture, partagé par le soir (/cloture) et le rattrapage
 // (/rattrapage), qui ajoute le bouton « Passer ».
 export function ClosingForm({
   title,
   tasks,
+  weeklyTasks,
+  weeklyOpenByDefault,
   submitLabel,
   closeAction,
   skipAction,
 }: {
   title: string;
   tasks: ClosingTask[];
+  weeklyTasks: WeeklyTask[];
+  // Le dimanche et au rattrapage du dimanche (décision 10).
+  weeklyOpenByDefault: boolean;
   submitLabel: string;
   closeAction: Action;
   skipAction?: Action;
@@ -32,6 +65,8 @@ export function ClosingForm({
   const pending = closePending || skipPending;
   // Premier clic : on demande confirmation. Le second envoie (décision 9).
   const [confirming, setConfirming] = useState<"close" | "skip" | null>(null);
+  // Partie hebdo fermée : rien n'est envoyé, les coches hebdo ne changent pas.
+  const [weeklyOpen, setWeeklyOpen] = useState(weeklyOpenByDefault);
 
   return (
     <form action={closeFormAction} className="flex flex-col gap-6">
@@ -42,28 +77,41 @@ export function ClosingForm({
         ) : (
           <ul className="flex flex-col gap-2">
             {tasks.map((task) => (
-              <li key={task.id}>
-                <label className="flex items-start gap-3 rounded border border-zinc-400 p-3">
-                  <input
-                    type="checkbox"
-                    name="done"
-                    value={task.id}
-                    className="mt-1 size-4 shrink-0"
-                  />
-                  <span className="flex flex-col gap-1">
-                    <span className="break-words">{task.name}</span>
-                    {task.description && (
-                      <span className="text-sm break-words opacity-80">
-                        {task.description}
-                      </span>
-                    )}
-                  </span>
-                </label>
-              </li>
+              <TaskCheckbox key={task.id} task={task} name="done" />
             ))}
           </ul>
         )}
       </section>
+
+      {weeklyTasks.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <button
+            type="button"
+            onClick={() => setWeeklyOpen(!weeklyOpen)}
+            aria-expanded={weeklyOpen}
+            className="self-start underline"
+          >
+            {weeklyOpen ? "Masquer la semaine" : "Voir la semaine"}
+          </button>
+          {weeklyOpen && (
+            <>
+              {/* Signale au serveur que la partie hebdo a été envoyée. */}
+              <input type="hidden" name="weekly_shown" value="1" />
+              <h2 className="text-xl font-semibold">Quêtes de la semaine</h2>
+              <ul className="flex flex-col gap-2">
+                {weeklyTasks.map((task) => (
+                  <TaskCheckbox
+                    key={task.id}
+                    task={task}
+                    name="weekly_done"
+                    defaultChecked={task.done}
+                  />
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
 
       <ErrorMessage error={closeError ?? skipError} />
 
@@ -72,7 +120,7 @@ export function ClosingForm({
           <p>
             {confirming === "close"
               ? "Cette clôture est définitive : les quêtes non cochées compteront comme ratées. Continuer ?"
-              : "Passer ce rappel clôture la journée avec toutes ses quêtes ratées. C'est définitif. Continuer ?"}
+              : "Passer ce rappel clôture la journée avec toutes ses quêtes quotidiennes ratées. C'est définitif. Continuer ?"}
           </p>
           <div className="flex gap-3">
             <button

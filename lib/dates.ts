@@ -52,6 +52,11 @@ export function getWeekStart(date: string = getToday()): string {
   return addDays(date, -daysSinceMonday);
 }
 
+// `date` (AAAA-MM-JJ) est-elle un dimanche ? Ne lit pas l'horloge.
+export function isSunday(date: string): boolean {
+  return toCalendarDay(date).getUTCDay() === 0;
+}
+
 // Une date AAAA-MM-JJ écrite en français, ex. « lundi 2 novembre ».
 export function formatDay(date: string): string {
   return new Intl.DateTimeFormat("fr-FR", {
