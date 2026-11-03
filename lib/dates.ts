@@ -4,11 +4,64 @@
 
 export const TIME_ZONE = "Indian/Mauritius";
 
+// --- Date simulée (étape 9) -------------------------------------------------
+// En développement local SEULEMENT (npm run dev), on peut décaler l'heure de
+// toute l'appli d'un certain nombre de millisecondes, réglé sur /dev/date.
+// Le décalage vit dans la mémoire du serveur de développement : il revient à
+// zéro quand on le relance. Sur Vercel (Production comme Preview), NODE_ENV
+// vaut "production" : le décalage n'est jamais lu (décision 22).
+
+const IS_DEV = process.env.NODE_ENV === "development";
+
+// Emplacement du décalage dans la mémoire partagée du serveur (globalThis).
+const SIMULATION_KEY = "__miratiaSimulatedOffsetMs";
+type SimulationStore = { [SIMULATION_KEY]?: number };
+
+// Le décalage actuel, en millisecondes (0 = pas de simulation).
+export function getSimulatedOffsetMs(): number {
+  if (!IS_DEV) return 0;
+  return (globalThis as SimulationStore)[SIMULATION_KEY] ?? 0;
+}
+
+// Réglé uniquement par app/dev/date/actions.ts. Sans effet hors développement.
+export function setSimulatedOffsetMs(offsetMs: number): void {
+  if (!IS_DEV) return;
+  (globalThis as SimulationStore)[SIMULATION_KEY] = offsetMs;
+}
+
 // L'instant présent. C'est le SEUL endroit du code métier qui lit l'horloge.
 // À n'appeler qu'au moment d'une requête (action serveur, page dynamique),
 // jamais pendant la préparation à l'avance d'une page par Next.js.
 export function getNow(): Date {
-  return new Date();
+  // Hors développement : toujours l'heure réelle, sans même lire le décalage.
+  if (!IS_DEV) return new Date();
+  return new Date(Date.now() + getSimulatedOffsetMs());
+}
+
+// Un instant écrit en français, heure de Maurice,
+// ex. « jeudi 12 novembre 2026, 21:00 ». Ne lit pas l'horloge.
+export function formatInstant(instant: Date): string {
+  return new Intl.DateTimeFormat("fr-FR", {
+    timeZone: TIME_ZONE,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(instant);
+}
+
+// Un instant au format d'un champ « date et heure » (AAAA-MM-JJTHH:MM),
+// heure de Maurice. Ne lit pas l'horloge.
+export function toLocalDateTimeInput(instant: Date): string {
+  const time = new Intl.DateTimeFormat("en-GB", {
+    timeZone: TIME_ZONE,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(instant);
+  return `${toLocalDate(instant)}T${time}`;
 }
 
 // Le jour à Maurice d'un instant donné, au format AAAA-MM-JJ.
