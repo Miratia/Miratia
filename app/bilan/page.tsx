@@ -53,6 +53,8 @@ async function Report({
           report={report}
           weekLabel={weekLabel(report.weekStart)}
           totalPoints={profileRes.data.total_points}
+          // L'animation ne se joue que juste après « Découvrir mon bilan ».
+          animate={resultat === "1"}
         />
       ) : (
         <p>Aucun bilan pour l&apos;instant : le premier arrivera dimanche soir.</p>
