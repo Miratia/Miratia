@@ -1,6 +1,6 @@
 // Ce qui doit être réglé avant d'accéder à l'appli (décision 4).
 // Appelé au chargement de chaque page et dans chaque action de clôture.
-// L'étape 8 ajoutera le bilan, à traiter avant le rattrapage (décision 12).
+// Ordre : jours manqués, puis bilan, puis rattrapage (décision 12).
 
 import { redirect } from "next/navigation";
 import {
@@ -19,16 +19,47 @@ import {
   type WeeklyTask,
 } from "@/lib/closing";
 
-export type Pending = {
-  kind: "catch-up";
-  date: string;
-  tasks: ClosingTask[];
-  weeklyTasks: WeeklyTask[];
-};
+export type Pending =
+  // Bilan de la semaine commençant le lundi weekStart.
+  | { kind: "report"; weekStart: string }
+  // Rattrapage de la veille.
+  | {
+      kind: "catch-up";
+      date: string;
+      tasks: ClosingTask[];
+      weeklyTasks: WeeklyTask[];
+    };
+
+// Un bilan est en attente pour une semaine si son dimanche est clôturé et
+// qu'elle n'a pas encore de bilan. On regarde la semaine précédente puis la
+// semaine en cours : la plus ancienne passe d'abord.
+async function findPendingReport(
+  supabase: SupabaseClient,
+  weekStarts: string[],
+): Promise<Pending | null> {
+  const sundays = weekStarts.map((weekStart) => addDays(weekStart, 6));
+  const [closingsRes, reportsRes] = await Promise.all([
+    supabase.from("day_closings").select("date").in("date", sundays),
+    supabase.from("weekly_reports").select("week_start").in("week_start", weekStarts),
+  ]);
+  if (closingsRes.error) throw closingsRes.error;
+  if (reportsRes.error) throw reportsRes.error;
+
+  const closedSundays = new Set(closingsRes.data.map((c) => c.date as string));
+  const reported = new Set(reportsRes.data.map((r) => r.week_start as string));
+
+  for (const weekStart of weekStarts) {
+    if (closedSundays.has(addDays(weekStart, 6)) && !reported.has(weekStart)) {
+      return { kind: "report", weekStart };
+    }
+  }
+  return null;
+}
 
 // 1. Clôture d'office, comme ratés, les jours manqués plus anciens que la
 //    veille (décision 5).
-// 2. Renvoie le rattrapage de la veille s'il est en attente, sinon null.
+// 2. Renvoie le bilan en attente s'il y en a un.
+// 3. Sinon, renvoie le rattrapage de la veille s'il est en attente, sinon null.
 export async function resolvePending(
   supabase: SupabaseClient,
   userId: string,
@@ -87,7 +118,12 @@ export async function resolvePending(
     if (error) throw error;
   }
 
-  // --- 2. La veille --------------------------------------------------------
+  // --- 2. Bilan -----------------------------------------------------------
+  const weeks = [previousWeekStart, weekStart];
+  const report = await findPendingReport(supabase, weeks);
+  if (report) return report;
+
+  // --- 3. La veille --------------------------------------------------------
   if (yesterday < accountStart || closed.has(yesterday)) return null;
 
   // Une tâche ne compte qu'à partir du jour de sa création.
@@ -106,16 +142,23 @@ export async function resolvePending(
     // null : les coches hebdo restent telles quelles.
     const result = await closeDate(supabase, yesterday, [], null);
     if (result === "error") throw new Error("Clôture automatique de la veille impossible.");
-    return null;
+    // Si la veille était un dimanche, son bilan est maintenant en attente.
+    return findPendingReport(supabase, weeks);
   }
 
   return { kind: "catch-up", date: yesterday, tasks, weeklyTasks };
 }
 
-// Pour les pages et les actions autres que le rattrapage.
+// La page où régler ce qui est en attente.
+export function pendingPath(pending: Pending): string {
+  return pending.kind === "report" ? "/bilan" : "/rattrapage";
+}
+
+// Pour les pages et les actions qui ne servent pas à régler l'attente.
 export async function redirectIfPending(
   supabase: SupabaseClient,
   userId: string,
 ): Promise<void> {
-  if (await resolvePending(supabase, userId)) redirect("/rattrapage");
+  const pending = await resolvePending(supabase, userId);
+  if (pending) redirect(pendingPath(pending));
 }

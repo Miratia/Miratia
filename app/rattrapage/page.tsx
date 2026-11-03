@@ -19,6 +19,8 @@ async function CatchUp() {
   const pending = await resolvePending(supabase, user.id);
   // Rien à rattraper : direction le dashboard.
   if (!pending) redirect("/");
+  // Un bilan passe avant le rattrapage (décision 12).
+  if (pending.kind === "report") redirect("/bilan");
 
   return (
     <>
@@ -32,6 +34,7 @@ async function CatchUp() {
         tasks={pending.tasks}
         weeklyTasks={pending.weeklyTasks}
         weeklyOpenByDefault={isSunday(pending.date)}
+        announceReport={isSunday(pending.date)}
         submitLabel="Clôturer hier"
         closeAction={closeYesterday}
         skipAction={skipYesterday}

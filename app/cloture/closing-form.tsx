@@ -44,6 +44,7 @@ export function ClosingForm({
   tasks,
   weeklyTasks,
   weeklyOpenByDefault,
+  announceReport,
   submitLabel,
   closeAction,
   skipAction,
@@ -53,6 +54,8 @@ export function ClosingForm({
   weeklyTasks: WeeklyTask[];
   // Le dimanche et au rattrapage du dimanche (décision 10).
   weeklyOpenByDefault: boolean;
+  // Clôture d'un dimanche : on prévient que le bilan suivra (décision 9).
+  announceReport: boolean;
   submitLabel: string;
   closeAction: Action;
   skipAction?: Action;
@@ -121,6 +124,7 @@ export function ClosingForm({
             {confirming === "close"
               ? "Cette clôture est définitive : les quêtes non cochées compteront comme ratées. Continuer ?"
               : "Passer ce rappel clôture la journée avec toutes ses quêtes quotidiennes ratées. C'est définitif. Continuer ?"}
+            {announceReport && " Le bilan de ta semaine sera ensuite calculé."}
           </p>
           <div className="flex gap-3">
             <button

@@ -29,8 +29,8 @@ async function Dashboard() {
   const today = getToday();
   const weekStart = getWeekStart(today);
 
-  // Les cinq lectures sont indépendantes : on les lance en même temps.
-  const [profileRes, tasksRes, closingRes, dailyRes, weeklyRes] =
+  // Les six lectures sont indépendantes : on les lance en même temps.
+  const [profileRes, tasksRes, closingRes, dailyRes, weeklyRes, reportRes] =
     await Promise.all([
       supabase
         .from("profiles")
@@ -48,9 +48,11 @@ async function Dashboard() {
         .from("weekly_checks")
         .select("task_id, done")
         .eq("week_start", weekStart),
+      // Existe-t-il au moins un bilan ? (lien « Dernier bilan », décision 17)
+      supabase.from("weekly_reports").select("id").limit(1),
     ]);
 
-  for (const res of [profileRes, tasksRes, closingRes, dailyRes, weeklyRes]) {
+  for (const res of [profileRes, tasksRes, closingRes, dailyRes, weeklyRes, reportRes]) {
     if (res.error) throw res.error;
   }
 
@@ -116,6 +118,11 @@ async function Dashboard() {
           className="rounded bg-foreground px-3 py-2 text-center text-background"
         >
           Clôturer ma journée
+        </Link>
+      )}
+      {reportRes.data!.length > 0 && (
+        <Link href="/bilan" className="underline">
+          Dernier bilan
         </Link>
       )}
     </>
