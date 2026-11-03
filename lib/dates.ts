@@ -57,6 +57,14 @@ export function isSunday(date: string): boolean {
   return toCalendarDay(date).getUTCDay() === 0;
 }
 
+// Le jour de la semaine en abrégé, ex. « lun. ». Ne lit pas l'horloge.
+export function formatWeekdayShort(date: string): string {
+  return new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "UTC",
+    weekday: "short",
+  }).format(toCalendarDay(date));
+}
+
 // Une date AAAA-MM-JJ écrite en français, ex. « lundi 2 novembre ».
 export function formatDay(date: string): string {
   return new Intl.DateTimeFormat("fr-FR", {

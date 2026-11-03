@@ -3,6 +3,9 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  /* Graphique du bilan : barres et lignes de repère. */
+  --chart-bar: #2a78d6;
+  --chart-grid: #e5e5e5;
 }
 
 @theme inline {
@@ -16,6 +19,8 @@
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
+    --chart-bar: #3987e5;
+    --chart-grid: #262626;
   }
 }
 

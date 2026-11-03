@@ -10,3 +10,11 @@ export function getLevel(totalPoints: number) {
     progress: totalPoints % POINTS_PER_LEVEL,
   };
 }
+
+// Niveau avant et après un gain de points, pour l'animation du bilan.
+// Une semaine rapporte au plus 100 points : on franchit au plus un niveau.
+export function getLevelChange(pointsBefore: number, gained: number) {
+  const before = getLevel(pointsBefore);
+  const after = getLevel(pointsBefore + gained);
+  return { before, after, levelUp: after.level > before.level };
+}
