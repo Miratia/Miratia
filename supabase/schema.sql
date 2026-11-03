@@ -11,7 +11,9 @@ create table public.profiles (
   -- Vide jusqu'à la première connexion, où l'appli demande le nom.
   display_name text check (char_length(btrim(display_name)) between 1 and 40),
   total_points integer not null default 0 check (total_points >= 0),
-  created_at timestamptz not null default now()
+  -- Pas de valeur par défaut : copiée de auth.users.created_at par
+  -- handle_new_user (section 4).
+  created_at timestamptz not null
 );
 
 create table public.tasks (
@@ -159,7 +161,9 @@ security definer
 set search_path = ''
 as $$
 begin
-  insert into public.profiles (id) values (new.id);
+  -- Le compte est créé dans l'interface Supabase, hors de l'appli : getNow()
+  -- ne peut pas servir. On copie l'heure de création du compte.
+  insert into public.profiles (id, created_at) values (new.id, new.created_at);
   return new;
 end;
 $$;
