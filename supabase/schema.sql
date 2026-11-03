@@ -68,7 +68,8 @@ create table public.weekly_reports (
   weekly_score numeric not null check (weekly_score between 0 and 100),
   total_score integer not null check (total_score between 0 and 100),
   details jsonb not null,
-  created_at timestamptz not null default now(),
+  -- Pas de valeur par défaut : l'appli la fournit avec getNow().
+  created_at timestamptz not null,
   unique (user_id, week_start)
 );
 
@@ -292,3 +293,48 @@ revoke execute on function public.close_missed_days(date, date, timestamptz)
   from public, anon;
 grant execute on function public.close_missed_days(date, date, timestamptz)
   to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- 7. Enregistrement du bilan et ajout des points (étape 8b)
+-- ---------------------------------------------------------------------------
+-- Les deux en une seule opération. Un second bilan pour la même semaine est
+-- refusé par la règle d'unicité. Les scores viennent de lib/report.ts.
+-- Réservée à service_role, utilisée uniquement côté serveur (décision 21).
+
+create function public.apply_weekly_report(
+  p_user_id uuid,
+  p_week_start date,
+  p_daily_score numeric,
+  p_weekly_score numeric,
+  p_total_score integer,
+  p_details jsonb,
+  p_created_at timestamptz
+)
+returns void
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  insert into public.weekly_reports
+    (user_id, week_start, daily_score, weekly_score, total_score, details, created_at)
+  values
+    (p_user_id, p_week_start, p_daily_score, p_weekly_score, p_total_score,
+     p_details, p_created_at);
+
+  update public.profiles
+  set total_points = total_points + p_total_score
+  where id = p_user_id;
+
+  if not found then
+    raise exception 'Profil introuvable : %', p_user_id;
+  end if;
+end;
+$$;
+
+revoke execute on function public.apply_weekly_report(
+  uuid, date, numeric, numeric, integer, jsonb, timestamptz
+) from public, anon, authenticated;
+grant execute on function public.apply_weekly_report(
+  uuid, date, numeric, numeric, integer, jsonb, timestamptz
+) to service_role;

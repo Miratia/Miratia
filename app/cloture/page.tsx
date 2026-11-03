@@ -46,6 +46,7 @@ async function Closing() {
       tasks={tasksRes.data as ClosingTask[]}
       weeklyTasks={weeklyTasks}
       weeklyOpenByDefault={isSunday(today)}
+      announceReport={isSunday(today)}
       submitLabel="Clôturer ma journée"
       closeAction={closeDay}
     />

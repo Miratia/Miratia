@@ -28,6 +28,8 @@ async function closeYesterdayWith(
   const pending = await resolvePending(supabase, user.id);
   // Plus rien à rattraper (déjà fait dans un autre onglet, par exemple).
   if (!pending) redirect("/");
+  // Un bilan passe avant le rattrapage (décision 12).
+  if (pending.kind === "report") redirect("/bilan");
 
   const result = await closeDate(supabase, pending.date, doneTaskIds, weeklyDoneIds);
   if (result !== "ok") return closeMessage(result);
