@@ -3,12 +3,28 @@
 // L'étape 8 ajoutera le bilan, à traiter avant le rattrapage (décision 12).
 
 import { redirect } from "next/navigation";
-import { addDays, getNow, getToday, getWeekStart, toLocalDate } from "@/lib/dates";
-import { closeDate, type SupabaseClient } from "@/lib/closing";
+import {
+  addDays,
+  getNow,
+  getToday,
+  getWeekStart,
+  isSunday,
+  toLocalDate,
+} from "@/lib/dates";
+import {
+  closeDate,
+  loadWeeklyTasks,
+  type ClosingTask,
+  type SupabaseClient,
+  type WeeklyTask,
+} from "@/lib/closing";
 
-export type CatchUpTask = { id: string; name: string; description: string | null };
-
-export type Pending = { kind: "catch-up"; date: string; tasks: CatchUpTask[] };
+export type Pending = {
+  kind: "catch-up";
+  date: string;
+  tasks: ClosingTask[];
+  weeklyTasks: WeeklyTask[];
+};
 
 // 1. Clôture d'office, comme ratés, les jours manqués plus anciens que la
 //    veille (décision 5).
@@ -75,19 +91,25 @@ export async function resolvePending(
   if (yesterday < accountStart || closed.has(yesterday)) return null;
 
   // Une tâche ne compte qu'à partir du jour de sa création.
-  const tasks: CatchUpTask[] = tasksRes.data
+  const tasks: ClosingTask[] = tasksRes.data
     .filter((task) => toLocalDate(task.created_at) <= yesterday)
     .map(({ id, name, description }) => ({ id, name, description }));
+  const weeklyTasks = await loadWeeklyTasks(supabase, yesterday);
 
   // Rien à cocher hier : pas de rappel, la veille se clôture toute seule
-  // (décision 14).
-  if (tasks.length === 0) {
-    const result = await closeDate(supabase, yesterday, []);
+  // (décision 14). En semaine, l'hebdo est facultative et la semaine continue :
+  // seules les quotidiennes comptent. Un dimanche avec des hebdo actives, c'est
+  // la dernière chance de la semaine : il y a quelque chose à cocher.
+  const somethingToCheck =
+    tasks.length > 0 || (isSunday(yesterday) && weeklyTasks.length > 0);
+  if (!somethingToCheck) {
+    // null : les coches hebdo restent telles quelles.
+    const result = await closeDate(supabase, yesterday, [], null);
     if (result === "error") throw new Error("Clôture automatique de la veille impossible.");
     return null;
   }
 
-  return { kind: "catch-up", date: yesterday, tasks };
+  return { kind: "catch-up", date: yesterday, tasks, weeklyTasks };
 }
 
 // Pour les pages et les actions autres que le rattrapage.

@@ -2,10 +2,11 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getToday } from "@/lib/dates";
+import { getToday, isSunday } from "@/lib/dates";
+import { loadWeeklyTasks, type ClosingTask } from "@/lib/closing";
 import { redirectIfPending } from "@/lib/pending";
 import { closeDay } from "./actions";
-import { ClosingForm, type ClosingTask } from "./closing-form";
+import { ClosingForm } from "./closing-form";
 
 // Lit la session : doit rester derrière <Suspense>.
 async function Closing() {
@@ -22,7 +23,7 @@ async function Closing() {
 
   const today = getToday();
 
-  const [closingRes, tasksRes] = await Promise.all([
+  const [closingRes, tasksRes, weeklyTasks] = await Promise.all([
     supabase.from("day_closings").select("id").eq("date", today).maybeSingle(),
     supabase
       .from("tasks")
@@ -30,6 +31,7 @@ async function Closing() {
       .eq("type", "daily")
       .eq("active", true)
       .order("created_at", { ascending: true }),
+    loadWeeklyTasks(supabase, today),
   ]);
 
   if (closingRes.error) throw closingRes.error;
@@ -42,6 +44,8 @@ async function Closing() {
     <ClosingForm
       title="Quêtes du jour"
       tasks={tasksRes.data as ClosingTask[]}
+      weeklyTasks={weeklyTasks}
+      weeklyOpenByDefault={isSunday(today)}
       submitLabel="Clôturer ma journée"
       closeAction={closeDay}
     />

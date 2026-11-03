@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { formatDay } from "@/lib/dates";
+import { formatDay, isSunday } from "@/lib/dates";
 import { resolvePending } from "@/lib/pending";
 import { ClosingForm } from "@/app/cloture/closing-form";
 import { closeYesterday, skipYesterday } from "./actions";
@@ -30,6 +30,8 @@ async function CatchUp() {
       <ClosingForm
         title="Quêtes d'hier"
         tasks={pending.tasks}
+        weeklyTasks={pending.weeklyTasks}
+        weeklyOpenByDefault={isSunday(pending.date)}
         submitLabel="Clôturer hier"
         closeAction={closeYesterday}
         skipAction={skipYesterday}

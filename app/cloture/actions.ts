@@ -7,7 +7,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getToday } from "@/lib/dates";
-import { closeDate, closeMessage, readDoneTaskIds } from "@/lib/closing";
+import {
+  closeDate,
+  closeMessage,
+  readDoneTaskIds,
+  readWeeklyDoneIds,
+} from "@/lib/closing";
 import { redirectIfPending } from "@/lib/pending";
 import type { ActionResult } from "@/app/taches/rules";
 
@@ -24,7 +29,12 @@ export async function closeDay(
   // La veille d'abord, si elle est en attente (décision 4).
   await redirectIfPending(supabase, user.id);
 
-  const result = await closeDate(supabase, getToday(), readDoneTaskIds(formData));
+  const result = await closeDate(
+    supabase,
+    getToday(),
+    readDoneTaskIds(formData),
+    readWeeklyDoneIds(formData),
+  );
   if (result !== "ok") return closeMessage(result);
 
   revalidatePath("/");

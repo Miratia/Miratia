@@ -2,12 +2,13 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getToday, getWeekStart } from "@/lib/dates";
+import { getToday, getWeekStart, isSunday } from "@/lib/dates";
 import { redirectIfPending } from "@/lib/pending";
 import { signOut } from "./actions";
 import { NameForm } from "./name-form";
 import { ProfileCard } from "./dashboard/profile-card";
 import { QuestList, type Quest } from "./dashboard/quest-list";
+import { WeeklySection } from "./dashboard/weekly-section";
 
 type DashboardTask = { id: string; name: string; type: "daily" | "weekly" };
 
@@ -103,7 +104,7 @@ async function Dashboard() {
       ) : (
         <>
           <QuestList title="Quêtes du jour" quests={dailyQuests} />
-          <QuestList title="Quêtes de la semaine" quests={weeklyQuests} />
+          <WeeklySection quests={weeklyQuests} openByDefault={isSunday(today)} />
         </>
       )}
       {/* On coche uniquement sur l'écran de clôture (décision 8). */}

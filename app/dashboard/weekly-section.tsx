@@ -1,0 +1,31 @@
+"use client";
+
+import { useState } from "react";
+import { QuestList, type Quest } from "./quest-list";
+
+// Les quêtes de la semaine sur le dashboard : sur demande, sauf le dimanche
+// où elles s'affichent d'office (décision 10). Affichage seulement : on coche
+// uniquement sur l'écran de clôture (décision 8).
+export function WeeklySection({
+  quests,
+  openByDefault,
+}: {
+  quests: Quest[];
+  openByDefault: boolean;
+}) {
+  const [open, setOpen] = useState(openByDefault);
+
+  return (
+    <div className="flex flex-col gap-3">
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        className="self-start underline"
+      >
+        {open ? "Masquer la semaine" : "Voir la semaine"}
+      </button>
+      {open && <QuestList title="Quêtes de la semaine" quests={quests} />}
+    </div>
+  );
+}
