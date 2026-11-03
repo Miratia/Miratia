@@ -141,7 +141,7 @@ Ne rien proposer de cette liste :
 - [x] 2. Supabase : six tables, RLS, connexion par e-mail
 - [x] 3. Gestion des tâches : créer, modifier, archiver
 - [x] 4. Dashboard : profil, niveau, progression, quêtes
-- [ ] 5. Clôture du soir
+- [x] 5. Clôture du soir
 - [ ] 6. Rattrapage de la veille
 - [ ] 7. Tâches hebdo
 - [ ] 8. Bilan du dimanche
