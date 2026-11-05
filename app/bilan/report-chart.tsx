@@ -46,7 +46,8 @@ function DayTick({
       y={(y ?? 0) + 14}
       textAnchor="middle"
       fill="currentColor"
-      opacity={point?.done === null ? 0.4 : 0.8}
+      // Jour non compté : plus pâle, mais lisible (contraste ≥ 4,5:1).
+      opacity={point?.done === null ? 0.55 : 0.78}
       fontSize={12}
     >
       {payload?.value}
@@ -64,9 +65,10 @@ function DayTooltip({
   if (!active || !payload?.length) return null;
   const point = payload[0].payload;
   return (
-    <div className="rounded border border-zinc-400 bg-background px-3 py-2 text-sm">
-      <p className="font-medium">{formatDay(point.date)}</p>
-      <p className="opacity-80">
+    // Fond opaque : le texte reste lisible au-dessus des barres blanches.
+    <div className="rounded-[14px] border border-(--glass-edge) bg-(--glass-solid) px-3 py-2 text-sm">
+      <p className="font-semibold">{formatDay(point.date)}</p>
+      <p className="text-muted">
         {point.done === null ? "Jour non compté" : plural(point.done)}
       </p>
     </div>
@@ -88,7 +90,7 @@ export function ReportChart({ days }: { days: ReportDetails["days"] }) {
 
   return (
     <figure className="flex flex-col gap-2">
-      <figcaption className="text-xl font-semibold">Quêtes du jour réussies</figcaption>
+      <figcaption className="text-sm text-muted">Quêtes du jour réussies</figcaption>
       <div role="img" aria-label={`Quêtes du jour réussies par jour. ${description}.`}>
         <ResponsiveContainer width="100%" height={220}>
           <BarChart data={points} margin={{ top: 20, right: 8, bottom: 4, left: -24 }}>
@@ -105,7 +107,7 @@ export function ReportChart({ days }: { days: ReportDetails["days"] }) {
               domain={[0, max]}
               tickLine={false}
               axisLine={false}
-              tick={{ fill: "currentColor", opacity: 0.6, fontSize: 12 }}
+              tick={{ fill: "currentColor", opacity: 0.78, fontSize: 12 }}
             />
             <Tooltip
               content={<DayTooltip />}
@@ -114,7 +116,7 @@ export function ReportChart({ days }: { days: ReportDetails["days"] }) {
             <Bar
               dataKey="done"
               fill="var(--chart-bar)"
-              radius={[4, 4, 0, 0]}
+              radius={[6, 6, 6, 6]}
               maxBarSize={24}
               isAnimationActive={false}
             >

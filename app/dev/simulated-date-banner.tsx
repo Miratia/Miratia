@@ -13,10 +13,10 @@ export async function SimulatedDateBanner() {
   return (
     <div
       role="status"
-      className="bg-amber-200 px-4 py-2 text-center text-sm text-zinc-900"
+      className="border-b border-(--glass-edge) bg-(--glass-fill) px-4 py-2 text-center text-sm backdrop-blur-xl"
     >
       Date simulée : <strong>{formatInstant(getNow())}</strong> ·{" "}
-      <Link href="/dev/date" className="underline">
+      <Link href="/dev/date" className="underline underline-offset-4">
         Régler
       </Link>
     </div>

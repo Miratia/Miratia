@@ -10,11 +10,11 @@ import type { Task } from "./rules";
 function TaskList({ title, tasks }: { title: string; tasks: Task[] }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-xl font-semibold">{title}</h2>
+      <h2 className="font-semibold">{title}</h2>
       {tasks.length === 0 ? (
-        <p className="opacity-80">Aucune tâche pour l&apos;instant : crée ta première ci-dessous.</p>
+        <p className="text-muted">Aucune tâche pour l&apos;instant : crée ta première ci-dessous.</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="glass divide-y divide-line px-5">
           {tasks.map((task) => (
             <TaskItem key={task.id} task={task} />
           ))}
@@ -63,14 +63,14 @@ async function Tasks() {
 
 export default function TasksPage() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-4 py-8">
-      <div className="flex items-baseline justify-between">
-        <h1 className="text-3xl font-semibold">Mes tâches</h1>
-        <Link href="/" className="underline">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-4 py-10">
+      <div className="flex items-baseline justify-between gap-4">
+        <h1 className="shine text-5xl">Mes tâches</h1>
+        <Link href="/" className="text-sm text-muted underline underline-offset-4">
           Accueil
         </Link>
       </div>
-      <Suspense fallback={<p>Chargement…</p>}>
+      <Suspense fallback={<p className="text-muted">Chargement…</p>}>
         <Tasks />
       </Suspense>
       <TaskForm />

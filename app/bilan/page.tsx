@@ -57,7 +57,9 @@ async function Report({
           animate={resultat === "1"}
         />
       ) : (
-        <p>Aucun bilan pour l&apos;instant : le premier arrivera dimanche soir.</p>
+        <p className="text-muted">
+          Aucun bilan pour l&apos;instant : le premier arrivera dimanche soir.
+        </p>
       )}
       {/* Le dashboard renvoie vers ce qui reste à faire (bilan, rattrapage). */}
       <Link href="/" className={buttonLinkClass}>
@@ -73,9 +75,9 @@ export default function ReportPage({
   searchParams: Promise<{ resultat?: string }>;
 }) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-4 py-8">
-      <h1 className="text-3xl font-semibold">Bilan</h1>
-      <Suspense fallback={<p>Chargement…</p>}>
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-4 py-10">
+      <h1 className="text-center text-lg font-semibold">Bilan</h1>
+      <Suspense fallback={<p className="text-muted">Chargement…</p>}>
         <Report searchParams={searchParams} />
       </Suspense>
     </main>

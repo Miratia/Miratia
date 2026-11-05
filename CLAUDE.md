@@ -137,6 +137,9 @@ Ne rien proposer de cette liste :
 ### Apparence
 26. Thème sombre uniquement, piste Verre : fond flou, panneaux en verre
     dépoli, texte blanc brillant, police Sora.
+27. L'écran du bilan commence par le score et la barre de niveau, puis le
+    détail (catégories et graphique, tableau, hebdo, résumé). Cela remplace
+    l'ordre du cahier.
 
 ## État d'avancement
 À mettre à jour à la fin de chaque étape.

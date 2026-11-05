@@ -15,7 +15,7 @@ export function LoginForm() {
           type="email"
           autoComplete="email"
           required
-          className="rounded border border-zinc-400 bg-transparent px-3 py-2"
+          className="field"
         />
       </label>
       <label className="flex flex-col gap-1">
@@ -25,18 +25,18 @@ export function LoginForm() {
           type="password"
           autoComplete="current-password"
           required
-          className="rounded border border-zinc-400 bg-transparent px-3 py-2"
+          className="field"
         />
       </label>
       {error && (
-        <p role="alert" className="text-red-600 dark:text-red-400">
+        <p role="alert" className="text-red-300">
           {error}
         </p>
       )}
       <button
         type="submit"
         disabled={pending}
-        className="rounded bg-foreground px-3 py-2 text-background disabled:opacity-50"
+        className="btn-primary"
       >
         {pending ? "Connexion…" : "Se connecter"}
       </button>
