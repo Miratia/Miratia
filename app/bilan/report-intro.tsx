@@ -16,8 +16,8 @@ export function ReportIntro({ weekLabel }: { weekLabel: string }) {
 
   return (
     <form className="flex flex-col gap-6">
-      <p className="text-2xl font-semibold">Voyons le bilan de ta semaine</p>
-      <p className="opacity-80">{weekLabel}</p>
+      <p className="shine text-4xl">Voyons le bilan de ta semaine</p>
+      <p className="text-muted">{weekLabel}</p>
       <ErrorMessage error={discoverError ?? skipError} />
       <div className="flex flex-col gap-3">
         <button
@@ -32,12 +32,12 @@ export function ReportIntro({ weekLabel }: { weekLabel: string }) {
           type="submit"
           formAction={skipAction}
           disabled={pending}
-          className="underline"
+          className="min-h-11 self-center text-muted underline underline-offset-4"
         >
           {skipPending ? "Calcul…" : "Passer"}
         </button>
       </div>
-      <p className="text-sm opacity-80">
+      <p className="text-sm text-muted">
         Si tu passes, les points sont quand même ajoutés. Tu pourras revoir ce
         bilan avec « Dernier bilan ».
       </p>

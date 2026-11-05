@@ -17,9 +17,9 @@
   --glass-solid: #1b1638;
   /* Séparateurs. */
   --line: rgb(255 255 255 / 0.12);
-  /* Graphique du bilan : restylé en 10c. */
-  --chart-bar: #3987e5;
-  --chart-grid: #262626;
+  /* Graphique du bilan : barres blanches, grille à 12 %. */
+  --chart-bar: #ffffff;
+  --chart-grid: rgb(255 255 255 / 0.12);
 }
 
 @theme inline {

@@ -63,8 +63,8 @@ export function LevelAnimation({
         : after.progress;
 
   return (
-    <section className="flex flex-col gap-3">
-      <p className="text-lg">Niveau {shown.level}</p>
+    <section className="flex flex-col items-center gap-4 text-center">
+      <p className="text-lg font-semibold">Niveau {shown.level}</p>
       <div
         role="progressbar"
         aria-label="Progression vers le niveau suivant"
@@ -72,21 +72,21 @@ export function LevelAnimation({
         aria-valuemax={POINTS_PER_LEVEL}
         // Les lecteurs d'écran reçoivent directement la valeur finale.
         aria-valuenow={after.progress}
-        className="h-3 w-full overflow-hidden rounded-full bg-zinc-300 dark:bg-zinc-700"
+        className="h-1 w-full rounded-full bg-line"
       >
         <div
-          className={`h-full bg-foreground ${phase === "reset" ? "" : "transition-[width] ease-out"}`}
+          className={`h-full rounded-full bg-white shadow-[0_0_12px_rgb(255_255_255/0.6)] ${phase === "reset" ? "" : "transition-[width] ease-out"}`}
           style={{
             width: `${(width / POINTS_PER_LEVEL) * 100}%`,
             transitionDuration: phase === "reset" ? "0ms" : `${FILL_MS}ms`,
           }}
         />
       </div>
-      <p className="text-sm opacity-80">
-        {progressText} / {POINTS_PER_LEVEL} vers le niveau {shown.level + 1}
+      <p className="text-sm text-muted">
+        {progressText} sur {POINTS_PER_LEVEL} vers le niveau {shown.level + 1}
       </p>
       {levelUp && (phase === "reset" || phase === "final") && (
-        <p role="status" className="text-2xl font-semibold">
+        <p role="status" className="shine text-3xl">
           Niveau supérieur !
         </p>
       )}

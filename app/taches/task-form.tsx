@@ -52,7 +52,7 @@ export function TaskFields({ task }: { task?: Task }) {
 export function ErrorMessage({ error }: { error: string | null }) {
   if (!error) return null;
   return (
-    <p role="alert" className="text-red-600 dark:text-red-400">
+    <p role="alert" className="text-red-300">
       {error}
     </p>
   );
@@ -62,17 +62,24 @@ export function TaskForm() {
   const [error, formAction, pending] = useActionState(createTask, null);
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold">Nouvelle tâche</h2>
+    <form action={formAction} className="glass flex flex-col gap-4 p-5">
+      <h2 className="font-semibold">Nouvelle tâche</h2>
       <TaskFields />
-      <fieldset className="flex flex-col gap-1">
-        <legend>Type (définitif)</legend>
-        <label className="flex items-center gap-2">
-          <input type="radio" name="type" value="daily" required defaultChecked />
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1">Type (définitif)</legend>
+        <label className="flex items-center gap-3">
+          <input
+            type="radio"
+            name="type"
+            value="daily"
+            required
+            defaultChecked
+            className="size-5 accent-white"
+          />
           Quotidienne
         </label>
-        <label className="flex items-center gap-2">
-          <input type="radio" name="type" value="weekly" />
+        <label className="flex items-center gap-3">
+          <input type="radio" name="type" value="weekly" className="size-5 accent-white" />
           Hebdo
         </label>
       </fieldset>

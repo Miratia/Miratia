@@ -15,18 +15,18 @@ export function NameForm() {
           type="text"
           maxLength={40}
           required
-          className="rounded border border-zinc-400 bg-transparent px-3 py-2"
+          className="field"
         />
       </label>
       {error && (
-        <p role="alert" className="text-red-600 dark:text-red-400">
+        <p role="alert" className="text-red-300">
           {error}
         </p>
       )}
       <button
         type="submit"
         disabled={pending}
-        className="rounded bg-foreground px-3 py-2 text-background disabled:opacity-50"
+        className="btn-primary"
       >
         {pending ? "Enregistrement…" : "Enregistrer"}
       </button>

@@ -25,18 +25,18 @@ export function TaskItem({ task }: { task: Task }) {
 
   if (editing) {
     return (
-      <li className="rounded border border-zinc-400 p-3">
+      <li className="py-4">
         <form action={editAction} className="flex flex-col gap-3">
           <TaskFields task={task} />
           <ErrorMessage error={editError} />
-          <div className="flex gap-3">
+          <div className="flex items-center gap-6">
             <button type="submit" disabled={editPending} className={buttonClass}>
               {editPending ? "Enregistrement…" : "Enregistrer"}
             </button>
             <button
               type="button"
               onClick={() => setEditing(false)}
-              className="underline"
+              className="text-muted underline underline-offset-4"
             >
               Annuler
             </button>
@@ -47,17 +47,21 @@ export function TaskItem({ task }: { task: Task }) {
   }
 
   return (
-    <li className="flex flex-col gap-2 rounded border border-zinc-400 p-3">
+    <li className="flex flex-col gap-2 py-4">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="font-medium break-words">{task.name}</span>
-        <span className="shrink-0 text-sm">poids {task.weight}</span>
+        <span className="font-semibold break-words">{task.name}</span>
+        <span className="shrink-0 text-sm text-muted">poids {task.weight}</span>
       </div>
       {task.description && (
-        <p className="text-sm break-words opacity-80">{task.description}</p>
+        <p className="text-sm break-words text-muted">{task.description}</p>
       )}
       <ErrorMessage error={archiveError} />
-      <div className="flex gap-4">
-        <button type="button" onClick={() => setEditing(true)} className="underline">
+      <div className="flex gap-6 text-sm">
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          className="min-h-11 underline underline-offset-4"
+        >
           Modifier
         </button>
         <form
@@ -69,7 +73,11 @@ export function TaskItem({ task }: { task: Task }) {
             if (!ok) event.preventDefault();
           }}
         >
-          <button type="submit" disabled={archivePending} className="underline">
+          <button
+            type="submit"
+            disabled={archivePending}
+            className="min-h-11 text-muted underline underline-offset-4"
+          >
             {archivePending ? "Archivage…" : "Archiver"}
           </button>
         </form>
