@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { LoadingIndicator } from "@/app/loading-indicator";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -13,6 +14,23 @@ import { Welcome } from "./dashboard/welcome";
 import { enterAt } from "./dashboard/enter";
 
 type DashboardTask = { id: string; name: string; type: "daily" | "weekly" };
+
+// Liens du bas. Dans la partie chargée : ils n'apparaissent plus seuls avant
+// le reste de la page.
+function DashboardLinks() {
+  return (
+    <div {...enterAt(880)} className="flex justify-center gap-6">
+      <Link href="/taches" className="underline underline-offset-4">
+        Mes tâches
+      </Link>
+      <form action={signOut}>
+        <button type="submit" className="text-muted underline underline-offset-4">
+          Se déconnecter
+        </button>
+      </form>
+    </div>
+  );
+}
 
 // Lit la session : doit rester derrière <Suspense>, car cette partie
 // dépend de la personne connectée et ne peut pas être préparée à l'avance.
@@ -63,7 +81,14 @@ async function Dashboard({
   }
 
   const profile = profileRes.data!;
-  if (!profile.display_name) return <NameForm />;
+  if (!profile.display_name) {
+    return (
+      <>
+        <NameForm />
+        <DashboardLinks />
+      </>
+    );
+  }
 
   // Accueil animé, juste après la connexion (décision 28). On n'arrive ici
   // que si rien n'est en attente et que le nom est connu.
@@ -138,6 +163,7 @@ async function Dashboard({
           Dernier bilan
         </Link>
       )}
+      <DashboardLinks />
     </>
   );
 }
@@ -149,19 +175,9 @@ export default function Home({
 }) {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-4 py-10">
-      <Suspense fallback={<p className="text-muted">Chargement…</p>}>
+      <Suspense fallback={<LoadingIndicator />}>
         <Dashboard searchParams={searchParams} />
       </Suspense>
-      <div {...enterAt(880)} className="flex justify-center gap-6">
-        <Link href="/taches" className="underline underline-offset-4">
-          Mes tâches
-        </Link>
-        <form action={signOut}>
-          <button type="submit" className="text-muted underline underline-offset-4">
-            Se déconnecter
-          </button>
-        </form>
-      </div>
     </main>
   );
 }

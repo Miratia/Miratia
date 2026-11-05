@@ -85,7 +85,7 @@ function WelcomeIntro({ id, name }: { id: string; name: string }) {
 
   return (
     <div className="welcome" data-phase={phase}>
-      <div className="welcome-text">
+      <div className="welcome-text stage">
         <p className="welcome-hello">Bonjour,</p>
         <p
           className="welcome-name"

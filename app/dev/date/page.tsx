@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { LoadingIndicator } from "@/app/loading-indicator";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -91,7 +92,7 @@ export default function DevDatePage() {
           Accueil
         </Link>
       </div>
-      <Suspense fallback={<p>Chargement…</p>}>
+      <Suspense fallback={<LoadingIndicator />}>
         <DateSettings />
       </Suspense>
     </main>

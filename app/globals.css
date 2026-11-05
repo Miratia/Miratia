@@ -17,6 +17,14 @@
   --glass-solid: #1b1638;
   /* Séparateurs. */
   --line: rgb(255 255 255 / 0.12);
+  /* Accueil animé et indicateur d'attente : mêmes mesures, pour que
+     l'accueil prenne la place de la ligne d'attente sans saut. */
+  --stage-pad-x: 28px;
+  --stage-pad-bottom: 12vh;
+  --hello-size: 30px;
+  --hello-lh: 1.5;
+  --name-size: 66px;
+  --name-lh: 1.15;
   /* Graphique du bilan : barres blanches, grille à 12 %. */
   --chart-bar: #ffffff;
   --chart-grid: rgb(255 255 255 / 0.12);
@@ -260,12 +268,6 @@ body {
   .welcome-text {
     position: absolute;
     inset: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    /* Un peu au-dessus du milieu. */
-    padding: 0 28px 12vh;
   }
 
   .welcome[data-phase="leave"] .welcome-text {
@@ -273,7 +275,8 @@ body {
   }
 
   .welcome-hello {
-    font-size: 30px;
+    font-size: var(--hello-size);
+    line-height: var(--hello-lh);
     font-weight: 600;
     color: rgb(255 255 255 / 0.86);
     animation: m-rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) 250ms both;
@@ -283,9 +286,12 @@ body {
     position: relative;
     white-space: nowrap;
     /* 66 px, réduit seulement si le prénom ne tient pas sur la largeur. */
-    font-size: min(66px, calc((100vw - 56px) / (var(--letters) * 0.66)));
+    font-size: min(
+      var(--name-size),
+      calc((100vw - 2 * var(--stage-pad-x)) / (var(--letters) * 0.66))
+    );
     font-weight: 800;
-    line-height: 1.15;
+    line-height: var(--name-lh);
     color: #e6deff;
     text-shadow: 0 0 28px rgba(214, 196, 255, 0.55);
   }
@@ -350,5 +356,103 @@ body {
   }
   body:has(.welcome[data-phase="enter"]) [data-enter-fill] {
     animation: m-fill 1000ms cubic-bezier(0.3, 0.8, 0.3, 1) 450ms backwards;
+  }
+}
+
+/* ---------- Mise en page commune : accueil et attente ---------- */
+/* Bloc aligné à gauche, centré verticalement, un peu au-dessus du milieu. */
+.stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 0 var(--stage-pad-x) var(--stage-pad-bottom);
+}
+
+/* ---------- Indicateur d'attente (étape 12) ---------- */
+
+/* Invisible 200 ms, puis fondu de 400 ms : rien ne clignote si la page
+   charge vite. */
+@keyframes w-appear {
+  to {
+    opacity: 1;
+  }
+}
+
+.loading {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  animation: w-appear 400ms ease 200ms forwards;
+}
+
+/* Même hauteur que « Bonjour, » + prénom : la ligne tombe au milieu de
+   « Bonjour, ». */
+.loading-slot {
+  height: calc(var(--hello-size) * var(--hello-lh) + var(--name-size) * var(--name-lh));
+}
+
+.loading-line {
+  position: relative;
+  margin-top: calc(var(--hello-size) * var(--hello-lh) / 2 - 1px);
+  width: 72px;
+  height: 2px;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.18);
+  overflow: hidden;
+}
+
+/* L'éclat. Immobile, il est au milieu de la ligne : 75 % de sa largeur
+   (40 %) = 30 % de la ligne. */
+.loading-glint {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, #fff, transparent);
+  box-shadow: 0 0 10px rgb(255 255 255 / 0.9);
+  transform: translateX(75%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes w-sweep {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(250%);
+    }
+  }
+
+  @keyframes w-breathe {
+    0%,
+    100% {
+      opacity: 0.55;
+      transform: scale(0.92);
+    }
+    50% {
+      opacity: 0.85;
+      transform: scale(1);
+    }
+  }
+
+  .loading-glint {
+    animation: w-sweep 1300ms cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+
+  /* Les halos respirent tant que l'indicateur est dans la page, à partir de
+     son apparition (200 ms), puis à 1 s d'écart (délais positifs : un délai
+     négatif ferait démarrer l'animation tout de suite). */
+  body:has(.loading) .blob-violet {
+    animation: w-breathe 3200ms ease-in-out 200ms infinite;
+  }
+  body:has(.loading) .blob-pink {
+    animation: w-breathe 3200ms ease-in-out 1200ms infinite;
+  }
+  body:has(.loading) .blob-blue {
+    animation: w-breathe 3200ms ease-in-out 2200ms infinite;
   }
 }

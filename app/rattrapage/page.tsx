@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { LoadingIndicator } from "@/app/loading-indicator";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { formatDay, isSunday } from "@/lib/dates";
@@ -49,7 +50,7 @@ export default function CatchUpPage() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-4 py-10">
       <h1 className="shine text-5xl">Rattrapage</h1>
-      <Suspense fallback={<p className="text-muted">Chargement…</p>}>
+      <Suspense fallback={<LoadingIndicator />}>
         <CatchUp />
       </Suspense>
     </main>
