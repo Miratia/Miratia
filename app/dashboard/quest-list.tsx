@@ -11,25 +11,26 @@ const STATE_LABELS: Record<QuestState, string> = {
   tomorrow: "dès demain",
 };
 
+// Une seule couleur : le blanc. Le mot affiché distingue les états.
 const STATE_STYLES: Record<QuestState, string> = {
-  todo: "opacity-80",
-  done: "text-green-700 dark:text-green-400",
-  missed: "text-red-600 dark:text-red-400",
-  tomorrow: "opacity-60",
+  todo: "text-muted",
+  done: "font-semibold",
+  missed: "text-muted",
+  tomorrow: "text-muted",
 };
 
 export function QuestList({ title, quests }: { title: string; quests: Quest[] }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-xl font-semibold">{title}</h2>
+      <h2 className="font-semibold">{title}</h2>
       {quests.length === 0 ? (
-        <p className="opacity-80">Aucune quête pour l&apos;instant.</p>
+        <p className="text-muted">Aucune quête pour l&apos;instant.</p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="glass divide-y divide-line px-5">
           {quests.map((quest) => (
             <li
               key={quest.id}
-              className="flex items-baseline justify-between gap-3 rounded border border-zinc-400 p-3"
+              className="flex items-baseline justify-between gap-3 py-4"
             >
               <span className="break-words">{quest.name}</span>
               <span className={`shrink-0 text-sm ${STATE_STYLES[quest.state]}`}>

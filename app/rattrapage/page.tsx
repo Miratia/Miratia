@@ -24,7 +24,7 @@ async function CatchUp() {
 
   return (
     <>
-      <p>
+      <p className="text-muted">
         Tu n&apos;as pas clôturé hier ({formatDay(pending.date)}). Coche ce que
         tu as accompli, ou passe ce rappel : les quêtes d&apos;hier compteront
         alors comme ratées.
@@ -47,9 +47,9 @@ async function CatchUp() {
 // (décision 4).
 export default function CatchUpPage() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-4 py-8">
-      <h1 className="text-3xl font-semibold">Rattrapage</h1>
-      <Suspense fallback={<p>Chargement…</p>}>
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-4 py-10">
+      <h1 className="shine text-5xl">Rattrapage</h1>
+      <Suspense fallback={<p className="text-muted">Chargement…</p>}>
         <CatchUp />
       </Suspense>
     </main>

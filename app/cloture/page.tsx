@@ -55,14 +55,14 @@ async function Closing() {
 
 export default function ClosingPage() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-4 py-8">
-      <div className="flex items-baseline justify-between">
-        <h1 className="text-3xl font-semibold">Clôture du jour</h1>
-        <Link href="/" className="underline">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-4 py-10">
+      <div className="flex items-baseline justify-between gap-4">
+        <h1 className="shine text-5xl">Fin de journée</h1>
+        <Link href="/" className="text-sm text-muted underline underline-offset-4">
           Accueil
         </Link>
       </div>
-      <Suspense fallback={<p>Chargement…</p>}>
+      <Suspense fallback={<p className="text-muted">Chargement…</p>}>
         <Closing />
       </Suspense>
     </main>

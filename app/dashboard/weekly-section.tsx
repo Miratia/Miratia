@@ -21,7 +21,7 @@ export function WeeklySection({
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="self-start underline"
+        className="glass min-h-11 self-start px-5 text-sm font-semibold"
       >
         {open ? "Masquer la semaine" : "Voir la semaine"}
       </button>
