@@ -9,12 +9,18 @@ import { NameForm } from "./name-form";
 import { ProfileCard } from "./dashboard/profile-card";
 import { QuestList, type Quest } from "./dashboard/quest-list";
 import { WeeklySection } from "./dashboard/weekly-section";
+import { Welcome } from "./dashboard/welcome";
+import { enterAt } from "./dashboard/enter";
 
 type DashboardTask = { id: string; name: string; type: "daily" | "weekly" };
 
 // Lit la session : doit rester derrière <Suspense>, car cette partie
 // dépend de la personne connectée et ne peut pas être préparée à l'avance.
-async function Dashboard() {
+async function Dashboard({
+  searchParams,
+}: {
+  searchParams: Promise<{ bienvenue?: string }>;
+}) {
   const supabase = await createClient();
   const {
     data: { user },
@@ -59,6 +65,12 @@ async function Dashboard() {
   const profile = profileRes.data!;
   if (!profile.display_name) return <NameForm />;
 
+  // Accueil animé, juste après la connexion (décision 28). On n'arrive ici
+  // que si rien n'est en attente et que le nom est connu.
+  const { bienvenue } = await searchParams;
+  const welcomeId =
+    typeof bienvenue === "string" && /^[\w-]{1,64}$/.test(bienvenue) ? bienvenue : null;
+
   const tasks = tasksRes.data as DashboardTask[];
   const dayClosed = closingRes.data !== null;
   // Pour chaque tâche : cochée (true) ou non (false), si une ligne existe.
@@ -91,13 +103,14 @@ async function Dashboard() {
 
   return (
     <>
+      {welcomeId && <Welcome id={welcomeId} name={profile.display_name} />}
       <ProfileCard
         name={profile.display_name}
         date={formatDay(today)}
         totalPoints={profile.total_points}
       />
       {tasks.length === 0 ? (
-        <p className="text-muted">
+        <p {...enterAt(420)} className="text-muted">
           Aucune quête pour l&apos;instant.{" "}
           <Link href="/taches" className="text-foreground underline underline-offset-4">
             Crée tes premières tâches
@@ -106,20 +119,22 @@ async function Dashboard() {
         </p>
       ) : (
         <>
-          <QuestList title="Quêtes du jour" quests={dailyQuests} />
+          <QuestList title="Quêtes du jour" quests={dailyQuests} enterDelay={420} />
           <WeeklySection quests={weeklyQuests} openByDefault={isSunday(today)} />
         </>
       )}
       {/* On coche uniquement sur l'écran de clôture (décision 8). */}
       {dayClosed ? (
-        <p className="text-center text-muted">Journée clôturée.</p>
+        <p {...enterAt(800)} className="text-center text-muted">
+          Journée clôturée.
+        </p>
       ) : (
-        <Link href="/cloture" className="btn-primary">
+        <Link href="/cloture" {...enterAt(800)} className="btn-primary">
           Clôturer ma journée
         </Link>
       )}
       {reportRes.data!.length > 0 && (
-        <Link href="/bilan" className="self-center underline underline-offset-4">
+        <Link href="/bilan" {...enterAt(880)} className="self-center underline underline-offset-4">
           Dernier bilan
         </Link>
       )}
@@ -127,13 +142,17 @@ async function Dashboard() {
   );
 }
 
-export default function Home() {
+export default function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ bienvenue?: string }>;
+}) {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-4 py-10">
       <Suspense fallback={<p className="text-muted">Chargement…</p>}>
-        <Dashboard />
+        <Dashboard searchParams={searchParams} />
       </Suspense>
-      <div className="flex justify-center gap-6">
+      <div {...enterAt(880)} className="flex justify-center gap-6">
         <Link href="/taches" className="underline underline-offset-4">
           Mes tâches
         </Link>

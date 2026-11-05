@@ -16,5 +16,7 @@ export async function signIn(
   // Message volontairement vague : il ne révèle pas si l'e-mail existe.
   if (error) return "E-mail ou mot de passe incorrect.";
 
-  redirect("/");
+  // Signale au dashboard de jouer l'accueil animé (étape 11). La valeur
+  // change à chaque connexion : un retour arrière ne le rejoue pas.
+  redirect(`/?bienvenue=${crypto.randomUUID()}`);
 }
