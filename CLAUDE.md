@@ -153,4 +153,4 @@ Ne rien proposer de cette liste :
 - [x] 7. Tâches hebdo
 - [x] 8. Bilan du dimanche
 - [x] 9. Test complet d'une semaine avec date simulée
-- [ ] 10. Apparence « Verre »
+- [x] 10. Apparence « Verre »
