@@ -160,4 +160,4 @@ Ne rien proposer de cette liste :
 - [x] 9. Test complet d'une semaine avec date simulée
 - [x] 10. Apparence « Verre »
 - [x] 11. Accueil animé
-- [ ] 12. Indicateur d'attente
+- [x] 12. Indicateur d'attente
