@@ -18,18 +18,18 @@ function TaskCheckbox({
 }) {
   return (
     <li>
-      <label className="flex items-start gap-3 rounded border border-zinc-400 p-3">
+      <label className="flex cursor-pointer items-start gap-4 py-4">
         <input
           type="checkbox"
           name={name}
           value={task.id}
           defaultChecked={defaultChecked}
-          className="mt-1 size-4 shrink-0"
+          className="mt-0.5 size-5 shrink-0 accent-white"
         />
         <span className="flex flex-col gap-1">
           <span className="break-words">{task.name}</span>
           {task.description && (
-            <span className="text-sm break-words opacity-80">{task.description}</span>
+            <span className="text-sm break-words text-muted">{task.description}</span>
           )}
         </span>
       </label>
@@ -74,11 +74,11 @@ export function ClosingForm({
   return (
     <form action={closeFormAction} className="flex flex-col gap-6">
       <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold">{title}</h2>
+        <h2 className="font-semibold">{title}</h2>
         {tasks.length === 0 ? (
-          <p className="opacity-80">Aucune quête quotidienne.</p>
+          <p className="text-muted">Aucune quête quotidienne.</p>
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul className="glass divide-y divide-line px-5">
             {tasks.map((task) => (
               <TaskCheckbox key={task.id} task={task} name="done" />
             ))}
@@ -92,7 +92,7 @@ export function ClosingForm({
             type="button"
             onClick={() => setWeeklyOpen(!weeklyOpen)}
             aria-expanded={weeklyOpen}
-            className="self-start underline"
+            className="glass min-h-11 self-start px-5 text-sm font-semibold"
           >
             {weeklyOpen ? "Masquer la semaine" : "Voir la semaine"}
           </button>
@@ -100,8 +100,8 @@ export function ClosingForm({
             <>
               {/* Signale au serveur que la partie hebdo a été envoyée. */}
               <input type="hidden" name="weekly_shown" value="1" />
-              <h2 className="text-xl font-semibold">Quêtes de la semaine</h2>
-              <ul className="flex flex-col gap-2">
+              <h2 className="font-semibold">Quêtes de la semaine</h2>
+              <ul className="glass divide-y divide-line px-5">
                 {weeklyTasks.map((task) => (
                   <TaskCheckbox
                     key={task.id}
@@ -119,14 +119,14 @@ export function ClosingForm({
       <ErrorMessage error={closeError ?? skipError} />
 
       {confirming ? (
-        <div className="flex flex-col gap-3 rounded border border-zinc-400 p-3">
+        <div className="glass flex flex-col gap-4 p-5">
           <p>
             {confirming === "close"
               ? "Cette clôture est définitive : les quêtes non cochées compteront comme ratées. Continuer ?"
               : "Passer ce rappel clôture la journée avec toutes ses quêtes quotidiennes ratées. C'est définitif. Continuer ?"}
             {announceReport && " Le bilan de ta semaine sera ensuite calculé."}
           </p>
-          <div className="flex gap-3">
+          <div className="flex items-center gap-6">
             <button
               type="submit"
               // Pour « Passer », le bouton envoie à l'autre action.
@@ -140,14 +140,17 @@ export function ClosingForm({
               type="button"
               disabled={pending}
               onClick={() => setConfirming(null)}
-              className="underline"
+              className="text-muted underline underline-offset-4"
             >
               Annuler
             </button>
           </div>
         </div>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
+          <p className="text-sm text-muted">
+            Ce qui reste vide comptera comme raté. La clôture est définitive.
+          </p>
           <button
             type="button"
             onClick={() => setConfirming("close")}
@@ -159,7 +162,7 @@ export function ClosingForm({
             <button
               type="button"
               onClick={() => setConfirming("skip")}
-              className="underline"
+              className="min-h-11 self-center text-muted underline underline-offset-4"
             >
               Passer
             </button>

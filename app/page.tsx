@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getToday, getWeekStart, isSunday } from "@/lib/dates";
+import { formatDay, getToday, getWeekStart, isSunday } from "@/lib/dates";
 import { redirectIfPending } from "@/lib/pending";
 import { signOut } from "./actions";
 import { NameForm } from "./name-form";
@@ -93,12 +93,13 @@ async function Dashboard() {
     <>
       <ProfileCard
         name={profile.display_name}
+        date={formatDay(today)}
         totalPoints={profile.total_points}
       />
       {tasks.length === 0 ? (
-        <p>
+        <p className="text-muted">
           Aucune quête pour l&apos;instant.{" "}
-          <Link href="/taches" className="underline">
+          <Link href="/taches" className="text-foreground underline underline-offset-4">
             Crée tes premières tâches
           </Link>{" "}
           pour commencer.
@@ -111,17 +112,14 @@ async function Dashboard() {
       )}
       {/* On coche uniquement sur l'écran de clôture (décision 8). */}
       {dayClosed ? (
-        <p className="text-green-700 dark:text-green-400">Journée clôturée.</p>
+        <p className="text-center text-muted">Journée clôturée.</p>
       ) : (
-        <Link
-          href="/cloture"
-          className="rounded bg-foreground px-3 py-2 text-center text-background"
-        >
+        <Link href="/cloture" className="btn-primary">
           Clôturer ma journée
         </Link>
       )}
       {reportRes.data!.length > 0 && (
-        <Link href="/bilan" className="underline">
+        <Link href="/bilan" className="self-center underline underline-offset-4">
           Dernier bilan
         </Link>
       )}
@@ -131,16 +129,16 @@ async function Dashboard() {
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-4 py-8">
-      <Suspense fallback={<p>Chargement…</p>}>
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-4 py-10">
+      <Suspense fallback={<p className="text-muted">Chargement…</p>}>
         <Dashboard />
       </Suspense>
-      <div className="flex gap-6">
-        <Link href="/taches" className="underline">
+      <div className="flex justify-center gap-6">
+        <Link href="/taches" className="underline underline-offset-4">
           Mes tâches
         </Link>
         <form action={signOut}>
-          <button type="submit" className="underline">
+          <button type="submit" className="text-muted underline underline-offset-4">
             Se déconnecter
           </button>
         </form>
