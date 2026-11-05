@@ -159,4 +159,4 @@ Ne rien proposer de cette liste :
 - [x] 8. Bilan du dimanche
 - [x] 9. Test complet d'une semaine avec date simulée
 - [x] 10. Apparence « Verre »
-- [ ] 11. Accueil animé
+- [x] 11. Accueil animé
