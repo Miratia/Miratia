@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Sora } from "next/font/google";
 import { Suspense } from "react";
 import { SimulatedDateBanner } from "./dev/simulated-date-banner";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+// Police variable : un seul fichier contient toutes les graisses.
+// On utilise 400, 600 et 800.
+const sora = Sora({
+  variable: "--font-sora",
   subsets: ["latin"],
 });
 
@@ -21,11 +18,14 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="fr"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+    <html lang="fr" className={`${sora.variable} dark h-full antialiased`}>
       <body className="min-h-full flex flex-col">
+        {/* Fond flou : trois taches fixes, décoratives. */}
+        <div aria-hidden="true" className="backdrop">
+          <div className="blob blob-violet" />
+          <div className="blob blob-pink" />
+          <div className="blob blob-blue" />
+        </div>
         {/* Date simulée (étape 9) : en développement seulement. */}
         <Suspense fallback={null}>
           <SimulatedDateBanner />

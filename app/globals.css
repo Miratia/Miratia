@@ -1,31 +1,175 @@
 @import "tailwindcss";
 
+/* Thème sombre uniquement (décision 26) : les classes dark:… s'activent grâce à
+   la classe "dark" posée sur <html>, et non selon le réglage du téléphone. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  /* Graphique du bilan : barres et lignes de repère. */
-  --chart-bar: #2a78d6;
-  --chart-grid: #e5e5e5;
+  color-scheme: dark;
+  --background: #0d0a20;
+  --foreground: #ffffff;
+  /* Texte secondaire : blanc à 78 %. */
+  --muted: rgb(255 255 255 / 0.78);
+  /* Verre : fond et contour. */
+  --glass-fill: rgb(255 255 255 / 0.08);
+  --glass-edge: rgb(255 255 255 / 0.18);
+  /* Verre opaque, si l'utilisateur demande moins de transparence. */
+  --glass-solid: #1b1638;
+  /* Séparateurs. */
+  --line: rgb(255 255 255 / 0.12);
+  /* Graphique du bilan : restylé en 10c. */
+  --chart-bar: #3987e5;
+  --chart-grid: #262626;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-    --chart-bar: #3987e5;
-    --chart-grid: #262626;
-  }
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --font-sans: var(--font-sora);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Contour blanc de 2 px sur l'élément sélectionné au clavier, partout. */
+:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* ---------- Fond flou : trois taches fixes derrière tout le contenu ---------- */
+/* Dégradés radiaux plutôt que filter: blur, moins coûteux pour les téléphones. */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.blob {
+  position: absolute;
+  border-radius: 9999px;
+}
+
+/* Violet, en haut à gauche. Centre légèrement hors de l'écran, pour qu'aucun
+   texte ne tombe sur sa zone la plus intense (contraste). */
+.blob-violet {
+  width: 100vmax;
+  height: 100vmax;
+  left: -55vmax;
+  top: -55vmax;
+  background: radial-gradient(closest-side, #7c4dff, transparent);
+  opacity: 0.75;
+}
+
+/* Rose, à droite au milieu. */
+.blob-pink {
+  width: 70vmax;
+  height: 70vmax;
+  right: -35vmax;
+  top: calc(50% - 35vmax);
+  background: radial-gradient(closest-side, #ff6fb5, transparent);
+  opacity: 0.45;
+}
+
+/* Bleu, en bas. */
+.blob-blue {
+  width: 80vmax;
+  height: 80vmax;
+  left: calc(50% - 40vmax);
+  bottom: -40vmax;
+  background: radial-gradient(closest-side, #3d7bff, transparent);
+  opacity: 0.5;
+}
+
+/* ---------- Styles réutilisables ---------- */
+
+/* Panneau en verre dépoli. */
+@utility glass {
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-edge);
+  border-radius: 24px;
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Grands chiffres et titres : texte blanc brillant. */
+@utility shine {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  background: linear-gradient(170deg, #fff 35%, #d9ccff 70%, #fff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 22px rgba(214, 196, 255, 0.55));
+
+  /* Mode contraste élevé : sans ça, le texte disparaîtrait. */
+  @media (forced-colors: active) {
+    background: none;
+    color: CanvasText;
+    filter: none;
+  }
+}
+
+/* Bouton principal : pilule blanche pleine, la seule couleur d'action. */
+@utility btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 1.75rem;
+  border: 1px solid transparent; /* visible en mode contraste élevé */
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #0d0a20;
+  font-weight: 800;
+  text-align: center;
+  box-shadow: 0 0 32px rgb(255 255 255 / 0.35);
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+}
+
+/* Champ de saisie en verre. */
+@utility field {
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-edge);
+  border-radius: 14px;
+  padding: 0.75rem 1rem;
+  color: inherit;
+
+  &::placeholder {
+    color: var(--muted);
+  }
+
+  &:focus {
+    border-color: #ffffff;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--glass-solid);
+  }
+}
+
+/* Mode contraste élevé : les taches du fond sont masquées. */
+@media (forced-colors: active) {
+  .backdrop {
+    display: none;
+  }
 }

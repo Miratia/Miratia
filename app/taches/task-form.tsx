@@ -4,10 +4,9 @@ import { useActionState } from "react";
 import { createTask } from "./actions";
 import { DESCRIPTION_MAX, NAME_MAX, WEIGHT_MIN, type Task } from "./rules";
 
-export const inputClass =
-  "rounded border border-zinc-400 bg-transparent px-3 py-2";
-export const buttonClass =
-  "rounded bg-foreground px-3 py-2 text-background disabled:opacity-50";
+// Styles définis dans app/globals.css (champ en verre, pilule blanche).
+export const inputClass = "field";
+export const buttonClass = "btn-primary";
 
 // Les trois champs modifiables, communs à la création et à la modification.
 export function TaskFields({ task }: { task?: Task }) {
