@@ -58,6 +58,11 @@ export async function proxy(request: NextRequest) {
   return redirect;
 }
 
+// Exclus : fichiers techniques et publics, sans donnée personnelle. Le
+// manifest et ses icônes sont téléchargés par le navigateur sans les cookies
+// de connexion : redirigés vers /connexion, ils empêcheraient l'installation.
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|icon-192.png|icon-512.png).*)",
+  ],
 };

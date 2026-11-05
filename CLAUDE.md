@@ -161,3 +161,4 @@ Ne rien proposer de cette liste :
 - [x] 10. Apparence « Verre »
 - [x] 11. Accueil animé
 - [x] 12. Indicateur d'attente
+- [ ] 13. Installable sur Android

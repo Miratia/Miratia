@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Sora } from "next/font/google";
 import { Suspense } from "react";
 import { SimulatedDateBanner } from "./dev/simulated-date-banner";
@@ -14,6 +14,11 @@ const sora = Sora({
 export const metadata: Metadata = {
   title: "Miratia",
   description: "Suivi d'habitudes gamifié",
+};
+
+// Couleur de la barre du navigateur et de l'appli installée.
+export const viewport: Viewport = {
+  themeColor: "#0d0a20",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
