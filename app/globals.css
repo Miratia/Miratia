@@ -173,3 +173,182 @@ body {
     display: none;
   }
 }
+
+/* ---------- Accueil animé (étape 11) ---------- */
+/* Tout est réservé aux appareils qui acceptent les animations. Avec
+   « réduire les animations », l'accueil est masqué et le dashboard
+   s'affiche directement. */
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes m-rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+      filter: blur(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none; /* = blur(0), écrit ainsi pour survivre à la compression du CSS */
+    }
+  }
+
+  @keyframes m-letter {
+    from {
+      opacity: 0;
+      transform: translateY(0.35em);
+      filter: blur(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none; /* = blur(0), écrit ainsi pour survivre à la compression du CSS */
+    }
+  }
+
+  @keyframes m-gloss {
+    0% {
+      opacity: 0;
+      background-position: 180% 0;
+    }
+    15% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 1;
+      background-position: -80% 0;
+    }
+  }
+
+  @keyframes m-leave {
+    to {
+      opacity: 0;
+      transform: translateY(-28px) scale(0.98);
+      filter: blur(12px);
+    }
+  }
+
+  /* Sans « to » : la barre se remplit jusqu'à sa largeur normale. */
+  @keyframes m-fill {
+    from {
+      width: 0;
+    }
+  }
+
+  /* Sans « to » : le halo revient à sa taille et à son opacité normales. */
+  @keyframes m-halo {
+    from {
+      opacity: 0;
+      transform: scale(0.75);
+    }
+  }
+
+  /* L'écran d'accueil, par-dessus la page. */
+  .welcome {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    visibility: visible;
+  }
+
+  .welcome-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    /* Un peu au-dessus du milieu. */
+    padding: 0 28px 12vh;
+  }
+
+  .welcome[data-phase="leave"] .welcome-text {
+    animation: m-leave 600ms cubic-bezier(0.6, 0, 0.8, 0.4) forwards;
+  }
+
+  .welcome-hello {
+    font-size: 30px;
+    font-weight: 600;
+    color: rgb(255 255 255 / 0.86);
+    animation: m-rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) 250ms both;
+  }
+
+  .welcome-name {
+    position: relative;
+    white-space: nowrap;
+    /* 66 px, réduit seulement si le prénom ne tient pas sur la largeur. */
+    font-size: min(66px, calc((100vw - 56px) / (var(--letters) * 0.66)));
+    font-weight: 800;
+    line-height: 1.15;
+    color: #e6deff;
+    text-shadow: 0 0 28px rgba(214, 196, 255, 0.55);
+  }
+
+  .welcome-letter {
+    display: inline-block;
+    animation: m-letter 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  /* Reflet : couche à part, car background-clip: text sur le parent des
+     lettres animées rend le texte invisible dans Chrome. */
+  .welcome-gloss {
+    position: absolute;
+    top: 0;
+    left: 0;
+    white-space: nowrap;
+    color: transparent;
+    text-shadow: none;
+    background: linear-gradient(105deg, transparent 38%, #fff 47%, #fff 53%, transparent 62%);
+    background-size: 260% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    opacity: 0;
+    animation: m-gloss 1000ms ease-in-out both;
+  }
+
+  /* Toucher n'importe où passe l'accueil. */
+  .welcome-skip {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+
+  /* Halos du fond : ils grandissent pendant l'accueil. */
+  body:has(.welcome) .blob-violet {
+    animation: m-halo 1400ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  body:has(.welcome) .blob-pink {
+    animation: m-halo 1400ms cubic-bezier(0.2, 0.7, 0.2, 1) 150ms both;
+  }
+  body:has(.welcome) .blob-blue {
+    animation: m-halo 1400ms cubic-bezier(0.2, 0.7, 0.2, 1) 300ms both;
+  }
+
+  /* Pendant l'accueil, le dashboard est caché (et hors d'atteinte du
+     clavier). L'accueil, lui, reste visible. */
+  body:has(.welcome[data-phase="intro"]) main,
+  body:has(.welcome[data-phase="leave"]) main {
+    visibility: hidden;
+  }
+
+  /* Puis chaque élément apparaît avec son délai. « backwards » : invisible
+     pendant son délai ; à la fin, l'élément retrouve son style normal (sans
+     filtre résiduel, qui empêcherait le flou du verre). */
+  body:has(.welcome[data-phase="enter"]) [data-enter] {
+    animation: m-rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--enter-delay, 0ms) backwards;
+  }
+  body:has(.welcome[data-phase="enter"]) [data-enter="slow"] {
+    animation-duration: 900ms;
+  }
+  body:has(.welcome[data-phase="enter"]) [data-enter-fill] {
+    animation: m-fill 1000ms cubic-bezier(0.3, 0.8, 0.3, 1) 450ms backwards;
+  }
+}

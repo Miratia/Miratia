@@ -140,6 +140,11 @@ Ne rien proposer de cette liste :
 27. L'écran du bilan commence par le score et la barre de niveau, puis le
     détail (catégories et graphique, tableau, hebdo, résumé). Cela remplace
     l'ordre du cahier.
+28. L'accueil animé se joue une seule fois, juste après une connexion réussie,
+    seulement si le nom est connu et que rien n'est en attente. Sinon, on va
+    directement au bilan ou au rattrapage.
+29. Pour que le dashboard apparaisse au plus tard à 3,5 s, l'écart entre les
+    lettres du prénom est de min(50, 550 / nombre de lettres) ms.
 
 ## État d'avancement
 À mettre à jour à la fin de chaque étape.
@@ -154,3 +159,4 @@ Ne rien proposer de cette liste :
 - [x] 8. Bilan du dimanche
 - [x] 9. Test complet d'une semaine avec date simulée
 - [x] 10. Apparence « Verre »
+- [ ] 11. Accueil animé
