@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { LoadingIndicator } from "@/app/loading-indicator";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -77,7 +78,7 @@ export default function ReportPage({
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-4 py-10">
       <h1 className="text-center text-lg font-semibold">Bilan</h1>
-      <Suspense fallback={<p className="text-muted">Chargement…</p>}>
+      <Suspense fallback={<LoadingIndicator />}>
         <Report searchParams={searchParams} />
       </Suspense>
     </main>

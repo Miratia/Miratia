@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { LoadingIndicator } from "@/app/loading-indicator";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -70,7 +71,7 @@ export default function TasksPage() {
           Accueil
         </Link>
       </div>
-      <Suspense fallback={<p className="text-muted">Chargement…</p>}>
+      <Suspense fallback={<LoadingIndicator />}>
         <Tasks />
       </Suspense>
       <TaskForm />
