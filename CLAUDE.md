@@ -134,6 +134,10 @@ Ne rien proposer de cette liste :
     dimanche, chaque tâche hebdo active reçoit son poids, et une tâche non cochée
     reçoit une ligne done = false.
 
+### Apparence
+26. Thème sombre uniquement, piste Verre : fond flou, panneaux en verre
+    dépoli, texte blanc brillant, police Sora.
+
 ## État d'avancement
 À mettre à jour à la fin de chaque étape.
 - [x] 0. Cadrage
@@ -146,3 +150,4 @@ Ne rien proposer de cette liste :
 - [x] 7. Tâches hebdo
 - [x] 8. Bilan du dimanche
 - [x] 9. Test complet d'une semaine avec date simulée
+- [ ] 10. Apparence « Verre »
